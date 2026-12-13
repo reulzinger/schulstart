@@ -1,908 +1,158 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="MorgenCheck">
-    <meta name="description" content="Dein täglicher Morgen-Check für die Schulkinder.">
-    <title>MorgenCheck</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #0f0f13;
-            --card: #1a1a22;
-            --card2: #21212c;
-            --border: rgba(255,255,255,0.08);
-            --text: #e8e8f0;
-            --muted: #5e5e72;
-            --accent: #f0a04e;
-            --accent2: #5b9cf6;
-            --sport: #f06b6b;
-            --green: #6bcb77;
-            --blue: #4da6f5;
-            --r: 20px;
-            --rs: 12px;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        body {
-            font-family: 'Inter', sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            padding: 0 16px 80px;
-            -webkit-font-smoothing: antialiased;
-        }
-        #app { width: 100%; max-width: 380px; padding-top: 16px; }
-        ::-webkit-scrollbar { display: none; }
-
-        /* ── Header ── */
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 0 20px;
-        }
-        .logo { font-size: 1.15em; font-weight: 800; letter-spacing: -0.5px; }
-        .logo span { color: var(--accent); }
-        .icon-btn {
-            width: 38px; height: 38px;
-            border-radius: 50%;
-            background: var(--card);
-            border: 1px solid var(--border);
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer; font-size: 1em;
-        }
-        .icon-btn:active { background: var(--card2); }
-
-        /* ── Card ── */
-        .card {
-            background: var(--card);
-            border-radius: var(--r);
-            border: 1px solid var(--border);
-            margin-bottom: 10px;
-            overflow: hidden;
-        }
-
-        /* ── Day hero ── */
-        .day-hero { padding: 24px 24px 20px; text-align: center; }
-        .status-label {
-            font-size: 0.65em; font-weight: 700;
-            letter-spacing: 3px; text-transform: uppercase;
-            color: var(--muted); margin-bottom: 6px;
-        }
-        .status-label.today { color: var(--accent); }
-        .status-label.tomorrow { color: var(--accent2); }
-        .day-name {
-            font-size: 2.2em; font-weight: 800;
-            letter-spacing: -1px; line-height: 1;
-        }
-        .day-name.today { color: var(--accent); }
-        .day-name.tomorrow { color: var(--accent2); }
-        .date-sub { font-size: 0.8em; color: var(--muted); margin-top: 5px; }
-
-        /* ── Weather ── */
-        .weather-inner {
-            padding: 14px 20px;
-            display: flex; align-items: center; gap: 14px;
-        }
-        .weather-icon { font-size: 1.9em; }
-        .temp-range { font-size: 1.15em; font-weight: 700; color: #fff; }
-        .weather-meta { font-size: 0.78em; color: var(--blue); margin-top: 2px; }
-        .weather-loading { padding: 14px 20px; color: var(--muted); font-size: 0.85em; }
-
-        /* ── Children ── */
-        .children-inner { padding: 6px 0; }
-        .child-row {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 16px 22px;
-            border-bottom: 1px solid var(--border);
-        }
-        .child-row:last-child { border-bottom: none; }
-        .child-name { font-size: 1.25em; font-weight: 600; }
-        .child-badges { display: flex; gap: 5px; margin-top: 5px; flex-wrap: wrap; }
-        .badge {
-            font-size: 0.62em; font-weight: 700;
-            text-transform: uppercase; letter-spacing: 0.7px;
-            padding: 3px 7px; border-radius: 6px;
-        }
-        .badge-sport {
-            color: var(--sport);
-            background: rgba(240,107,107,0.1);
-            border: 1px solid rgba(240,107,107,0.25);
-        }
-        .child-time { font-size: 2.2em; font-weight: 800; color: #fff; line-height: 1; letter-spacing: -1px; }
-        .child-time.frei { font-size: 1.3em; color: var(--green); font-weight: 600; }
-
-        /* ── Vacation ── */
-        .vacation-inner { padding: 22px 22px; text-align: center; }
-        .vacation-emoji { font-size: 2em; margin-bottom: 6px; }
-        .vacation-title { font-size: 1.2em; font-weight: 700; color: var(--green); }
-        .vacation-sub { font-size: 0.82em; color: var(--muted); margin-top: 4px; }
-
-        /* ── Countdown ── */
-        .countdown-inner {
-            padding: 15px 22px;
-            display: flex; align-items: center; gap: 10px;
-        }
-        .countdown-inner .icon { font-size: 1.2em; }
-        .countdown-txt { font-size: 0.95em; color: var(--muted); }
-        .countdown-txt strong { color: #fff; font-weight: 700; }
-
-        /* ── Weekend ── */
-        .weekend-inner { padding: 28px 22px; text-align: center; }
-        .weekend-inner .icon { font-size: 2.2em; margin-bottom: 10px; }
-        .weekend-inner p { color: var(--muted); font-size: 0.95em; font-weight: 500; }
-
-        /* ── Ad banner ── */
-        .ad-bar {
-            position: fixed; bottom: 0; left: 0; right: 0;
-            height: 56px;
-            background: var(--card);
-            border-top: 1px solid var(--border);
-            display: flex; align-items: center; justify-content: center;
-        }
-        .ad-bar span { font-size: 0.7em; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
-        @supports (padding-bottom: env(safe-area-inset-bottom)) {
-            .ad-bar { height: calc(56px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); }
-            body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
-        }
-
-        /* ════════════════════════════════════════ OVERLAY */
-        .overlay {
-            position: fixed; inset: 0;
-            background: var(--bg);
-            z-index: 100; overflow-y: auto;
-            padding: 0 16px 48px;
-            display: none;
-        }
-        .overlay.open { display: block; }
-        .overlay-header {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 20px 0 22px;
-            position: sticky; top: 0;
-            background: var(--bg);
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 20px;
-        }
-        .overlay-title { font-size: 1.2em; font-weight: 700; }
-        .overlay-inner { max-width: 380px; margin: 0 auto; }
-
-        /* ── Section label ── */
-        .sec-label {
-            font-size: 0.65em; font-weight: 700;
-            letter-spacing: 2px; text-transform: uppercase;
-            color: var(--muted);
-            margin: 0 4px 8px;
-        }
-        .sec { margin-bottom: 22px; }
-
-        /* ── Input row ── */
-        .input-row {
-            background: var(--card); border: 1px solid var(--border);
-            border-radius: var(--rs);
-            padding: 13px 16px;
-            display: flex; align-items: center; gap: 10px;
-            margin-bottom: 8px;
-        }
-        .input-row label { font-size: 0.88em; color: var(--muted); white-space: nowrap; }
-        .input-row input {
-            flex: 1; background: none; border: none;
-            color: var(--text); font-family: 'Inter', sans-serif;
-            font-size: 0.95em; font-weight: 600;
-            text-align: right; outline: none;
-        }
-
-        /* ── Schedule grid ── */
-        .sched-block {
-            background: var(--card); border: 1px solid var(--border);
-            border-radius: var(--rs); overflow: hidden; margin-bottom: 10px;
-        }
-        .sched-header {
-            padding: 12px 16px 10px;
-            border-bottom: 1px solid var(--border);
-            display: flex; align-items: center; gap: 8px;
-        }
-        .sched-name {
-            flex: 1; background: none; border: none;
-            color: var(--text); font-family: 'Inter', sans-serif;
-            font-size: 1em; font-weight: 700; outline: none;
-        }
-        .del-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1em; padding: 4px; }
-        .sched-row {
-            display: grid; grid-template-columns: 34px 1fr auto auto;
-            align-items: center; gap: 8px;
-            padding: 9px 16px;
-            border-bottom: 1px solid var(--border);
-        }
-        .sched-row:last-child { border-bottom: none; }
-        .day-lbl { font-size: 0.78em; font-weight: 600; color: var(--muted); }
-        .time-inp {
-            background: var(--card2); border: 1px solid var(--border);
-            border-radius: 8px; padding: 6px 8px;
-            color: var(--text); font-family: 'Inter', sans-serif;
-            font-size: 0.88em; font-weight: 600; outline: none;
-            width: 88px;
-        }
-        .time-inp:disabled { opacity: 0.3; }
-        .tog-btn {
-            background: none; border: 1px solid var(--border);
-            border-radius: 7px; padding: 5px 8px;
-            color: var(--muted); font-family: 'Inter', sans-serif;
-            font-size: 0.7em; font-weight: 700; cursor: pointer;
-            transition: all 0.15s;
-        }
-        .tog-btn.on-frei { background: rgba(107,203,119,0.1); border-color: rgba(107,203,119,0.35); color: var(--green); }
-        .tog-btn.on-sport { background: rgba(240,107,107,0.1); border-color: rgba(240,107,107,0.35); color: var(--sport); }
-        .tog-btn:disabled { opacity: 0.25; pointer-events: none; }
-
-        /* ── Vacation rows ── */
-        .vac-row {
-            background: var(--card); border: 1px solid var(--border);
-            border-radius: var(--rs); padding: 13px 16px; margin-bottom: 8px;
-        }
-        .vac-row-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-        .vac-name {
-            flex: 1; background: none; border: none;
-            color: var(--text); font-family: 'Inter', sans-serif;
-            font-size: 0.95em; font-weight: 600; outline: none;
-        }
-        .vac-dates { display: flex; align-items: center; gap: 8px; }
-        .vac-dates input[type="date"] {
-            flex: 1; background: var(--card2); border: 1px solid var(--border);
-            border-radius: 8px; padding: 6px 8px;
-            color: var(--text); font-family: 'Inter', sans-serif;
-            font-size: 0.82em; font-weight: 500; outline: none;
-        }
-        .vac-dates span { color: var(--muted); font-size: 0.85em; }
-
-        /* ── Add / Save buttons ── */
-        .add-btn {
-            width: 100%; padding: 13px;
-            background: rgba(255,255,255,0.03);
-            border: 1px dashed var(--border);
-            border-radius: var(--rs);
-            color: var(--muted); font-family: 'Inter', sans-serif;
-            font-size: 0.88em; font-weight: 600; cursor: pointer;
-        }
-        .add-btn:active { background: rgba(255,255,255,0.06); }
-        .save-btn {
-            width: 100%; padding: 15px;
-            background: var(--accent); border: none;
-            border-radius: var(--rs);
-            color: #000; font-family: 'Inter', sans-serif;
-            font-size: 1em; font-weight: 700; cursor: pointer;
-            margin-top: 14px;
-        }
-
-        /* ════════════════════════════════════════ WIZARD */
-        .wizard {
-            position: fixed; inset: 0;
-            background: var(--bg); z-index: 200;
-            display: none;
-            flex-direction: column; align-items: center; justify-content: center;
-            padding: 32px 24px;
-        }
-        .wizard.open { display: flex; }
-        .wiz-step { display: none; width: 100%; max-width: 360px; text-align: center; }
-        .wiz-step.active { display: block; }
-        .wiz-logo { font-size: 2.6em; font-weight: 800; letter-spacing: -1.5px; margin-bottom: 6px; }
-        .wiz-logo span { color: var(--accent); }
-        .wiz-tag { color: var(--muted); font-size: 0.9em; margin-bottom: 44px; }
-        .wiz-step-ind { font-size: 0.68em; font-weight: 600; letter-spacing: 2px; color: var(--muted); margin-bottom: 20px; }
-        .wiz-h { font-size: 1.35em; font-weight: 700; margin-bottom: 6px; }
-        .wiz-sub { color: var(--muted); font-size: 0.88em; margin-bottom: 24px; }
-        .wiz-inp {
-            width: 100%; background: var(--card); border: 1px solid var(--border);
-            border-radius: var(--rs); padding: 15px;
-            color: var(--text); font-family: 'Inter', sans-serif;
-            font-size: 1.05em; font-weight: 600; text-align: center; outline: none;
-            margin-bottom: 22px;
-        }
-        .wiz-inp:focus { border-color: var(--accent); }
-        .count-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 24px; }
-        .count-btn {
-            width: 58px; height: 58px; border-radius: 14px;
-            background: var(--card); border: 2px solid var(--border);
-            color: var(--text); font-family: 'Inter', sans-serif;
-            font-size: 1.3em; font-weight: 700; cursor: pointer;
-            transition: all 0.15s;
-        }
-        .count-btn.sel { background: rgba(240,160,78,0.12); border-color: var(--accent); color: var(--accent); }
-        .wiz-next {
-            width: 100%; padding: 15px;
-            background: var(--accent); border: none;
-            border-radius: var(--rs);
-            color: #000; font-family: 'Inter', sans-serif;
-            font-size: 0.98em; font-weight: 700; cursor: pointer;
-        }
-        .wiz-children-form {
-            max-height: 58vh; overflow-y: auto;
-            width: 100%; margin-bottom: 18px; text-align: left;
-        }
-        .wiz-child-block {
-            background: var(--card); border: 1px solid var(--border);
-            border-radius: var(--rs); overflow: hidden; margin-bottom: 10px;
-        }
-        .wiz-child-name-wrap { padding: 12px 14px; border-bottom: 1px solid var(--border); }
-        .wiz-child-name {
-            width: 100%; background: none; border: none;
-            color: var(--text); font-family: 'Inter', sans-serif;
-            font-size: 1em; font-weight: 700; outline: none;
-        }
-        .wiz-sched-rows { padding: 4px 14px 8px; }
-        .wiz-sched-row {
-            display: grid; grid-template-columns: 34px 1fr auto auto;
-            align-items: center; gap: 8px;
-            padding: 8px 0; border-bottom: 1px solid var(--border);
-        }
-        .wiz-sched-row:last-child { border-bottom: none; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Lernecke">
+  <meta name="theme-color" content="#fff8ef">
+  <title>Lernecke</title>
+  <style>
+    :root {
+      --bg: #fff8ef; --card: #ffffff; --text: #2b2a33; --muted: #8a8696;
+      --border: #f0e6d8; --accent: #ff8a3d; --r: 18px;
+      --deutsch: #e85d75; --mathe: #4c8bf5; --englisch: #2bb673;
+      --sachunterricht: #f2a516; --franzoesisch: #8e6cf0; --sonstiges: #7a8699;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+      padding: max(20px, env(safe-area-inset-top)) 16px 60px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 560px; margin: 0 auto; }
+    header { margin: 8px 0 20px; }
+    h1 { font-size: 2em; font-weight: 800; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); margin-top: 4px; }
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 2px solid var(--border); background: var(--card); color: var(--text);
+      border-radius: 999px; padding: 8px 14px; font-size: 0.95em; font-weight: 600;
+      white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--text); border-color: var(--text); color: #fff; }
+    .list { display: grid; gap: 12px; }
+    a.app {
+      display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit;
+      background: var(--card); border: 2px solid var(--border); border-radius: var(--r);
+      padding: 16px; transition: transform .1s;
+    }
+    a.app:active { transform: scale(0.98); }
+    .icon {
+      flex: 0 0 52px; height: 52px; border-radius: 14px; display: grid; place-items: center;
+      font-size: 1.7em; color: #fff;
+    }
+    .info { flex: 1; min-width: 0; }
+    .title { font-weight: 700; font-size: 1.08em; }
+    .meta { color: var(--muted); font-size: 0.88em; margin-top: 3px; }
+    .arrow { color: var(--muted); font-size: 1.4em; }
+    .section { font-size: 0.8em; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 18px 4px 2px; }
+    .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+    .hint {
+      margin-top: 28px; background: var(--card); border: 2px dashed var(--border);
+      border-radius: var(--r); padding: 14px 16px; font-size: 0.9em; color: var(--muted); line-height: 1.45;
+    }
+  </style>
 </head>
 <body>
+  <div class="wrap">
+    <header>
+      <h1>📚 Lernecke</h1>
+      <p class="sub">Alle Lern-Apps an einem Ort.</p>
+    </header>
 
-<!-- ════════════════════════════════════════ MAIN APP -->
-<div id="app">
-    <div class="header">
-        <div class="logo">Morgen<span>Check</span></div>
-        <div class="icon-btn" onclick="openSettings()">⚙️</div>
+    <div class="filters" id="filters"></div>
+    <div class="list" id="list"></div>
+
+    <div class="hint" id="hint">
+      📱 <b>Tipp fürs iPhone:</b> In Safari unten auf „Teilen“ tippen und
+      „Zum Home-Bildschirm“ wählen. Dann ist die Lernecke wie eine App auf dem Handy.
     </div>
-
-    <div class="card">
-        <div class="day-hero">
-            <div class="status-label" id="s-status">HEUTE</div>
-            <div class="day-name" id="s-day">–</div>
-            <div class="date-sub" id="s-date"></div>
-        </div>
-    </div>
-
-    <div class="card" id="weather-card" style="display:none">
-        <div class="weather-loading" id="weather-inner">Wetter wird geladen…</div>
-    </div>
-
-    <div class="card" id="vacation-card" style="display:none">
-        <div class="vacation-inner">
-            <div class="vacation-emoji">🏖️</div>
-            <div class="vacation-title" id="vac-name"></div>
-            <div class="vacation-sub" id="vac-sub"></div>
-        </div>
-    </div>
-
-    <div class="card" id="children-card">
-        <div class="children-inner" id="children-list"></div>
-    </div>
-
-    <div class="card" id="countdown-card" style="display:none">
-        <div class="countdown-inner">
-            <div class="icon">⏱️</div>
-            <div class="countdown-txt" id="countdown-txt"></div>
-        </div>
-    </div>
-</div>
-
-<div class="ad-bar"><span>Werbung</span></div>
-
-<!-- ════════════════════════════════════════ SETTINGS OVERLAY -->
-<div class="overlay" id="settings-overlay">
-    <div class="overlay-inner">
-        <div class="overlay-header">
-            <div class="overlay-title">Einstellungen</div>
-            <div class="icon-btn" onclick="closeSettings()">✕</div>
-        </div>
-
-        <div class="sec">
-            <div class="sec-label">Standort & Wetter</div>
-            <div class="input-row">
-                <label>Stadt</label>
-                <input type="text" id="cfg-city" placeholder="z.B. München">
-            </div>
-        </div>
-
-        <div class="sec">
-            <div class="sec-label">Kinder</div>
-            <div id="cfg-children"></div>
-            <button class="add-btn" onclick="addChildCfg()">+ Kind hinzufügen</button>
-        </div>
-
-        <div class="sec">
-            <div class="sec-label">Ferien</div>
-            <div id="cfg-vacations"></div>
-            <button class="add-btn" onclick="addVacationCfg()">+ Ferien hinzufügen</button>
-        </div>
-
-        <button class="save-btn" onclick="saveSettings()">Speichern & schließen</button>
-    </div>
-</div>
-
-<!-- ════════════════════════════════════════ WIZARD -->
-<div class="wizard" id="wizard">
-
-    <div class="wiz-step active" id="ws-0">
-        <div class="wiz-logo">Morgen<span>Check</span></div>
-        <div class="wiz-tag">Immer wissen, wann die Kinder los müssen.</div>
-        <button class="wiz-next" onclick="wNext(0)">Los geht's →</button>
-    </div>
-
-    <div class="wiz-step" id="ws-1">
-        <div class="wiz-step-ind">SCHRITT 1 / 3</div>
-        <div class="wiz-h">In welcher Stadt wohnst du?</div>
-        <div class="wiz-sub">Für das Wetter am Morgen.</div>
-        <input class="wiz-inp" type="text" id="wiz-city" placeholder="z.B. München">
-        <button class="wiz-next" onclick="wNext(1)">Weiter →</button>
-    </div>
-
-    <div class="wiz-step" id="ws-2">
-        <div class="wiz-step-ind">SCHRITT 2 / 3</div>
-        <div class="wiz-h">Wie viele Kinder?</div>
-        <div class="wiz-sub">Du kannst das später jederzeit ändern.</div>
-        <div class="count-row">
-            <button class="count-btn" onclick="wSelectCount(1)">1</button>
-            <button class="count-btn sel" onclick="wSelectCount(2)">2</button>
-            <button class="count-btn" onclick="wSelectCount(3)">3</button>
-            <button class="count-btn" onclick="wSelectCount(4)">4</button>
-        </div>
-        <button class="wiz-next" onclick="wNext(2)">Weiter →</button>
-    </div>
-
-    <div class="wiz-step" id="ws-3">
-        <div class="wiz-step-ind">SCHRITT 3 / 3</div>
-        <div class="wiz-h">Schulzeiten eintragen</div>
-        <div class="wiz-sub">Zeiten pro Tag — frei oder Sport anklicken.</div>
-        <div class="wiz-children-form" id="wiz-children-form"></div>
-        <button class="wiz-next" onclick="wFinish()">Fertig ✓</button>
-    </div>
-
-</div>
+  </div>
 
 <script>
-const DAYS = ['Mo','Di','Mi','Do','Fr'];
-const DAYNAMES = ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
+/*
+  NEUE APP EINTRAGEN:
+  Einfach ein Objekt oben in die Liste APPS einfügen (neueste zuerst).
+  - pfad:   Ordnername der App (mit Schrägstrich am Ende)
+  - fach:   deutsch | mathe | englisch | sachunterricht | franzoesisch | sonstiges
+  - datum:  Datum der Klassenarbeit (JJJJ-MM-TT) oder leer lassen
+  - archiv: true, wenn die Arbeit vorbei ist (rutscht dann nach unten)
+*/
+const APPS = [
+  { titel: "MorgenCheck", fach: "sonstiges", pfad: "morgencheck/", emoji: "⏰", beschreibung: "Was steht heute an? Stundenplan & Wetter" },
+  { titel: "Vorlage: Quiz", fach: "sonstiges", pfad: "vorlage/", emoji: "🧩", beschreibung: "Beispiel-Quiz, Grundlage für neue Lern-Apps" },
+];
 
-let cfg = null;
-let wCount = 2;
-let tickTimer = null;
-let weatherCache = null;
+const FAECHER = {
+  deutsch: { name: "Deutsch", emoji: "✏️" },
+  mathe: { name: "Mathe", emoji: "➗" },
+  englisch: { name: "Englisch", emoji: "🇬🇧" },
+  franzoesisch: { name: "Französisch", emoji: "🇫🇷" },
+  sachunterricht: { name: "Sachunterricht", emoji: "🌍" },
+  sonstiges: { name: "Sonstiges", emoji: "⭐" },
+};
 
-// ── Config ──────────────────────────────────────────────────────
-function mkSchedule() {
-    const s = {};
-    DAYS.forEach(d => s[d] = { time: '08:00', frei: false, sport: false });
-    return s;
+let filter = "alle";
+
+function fmtDatum(d) {
+  if (!d) return "";
+  const [y, m, t] = d.split("-");
+  return `Arbeit am ${t}.${m}.${y}`;
 }
 
-function loadCfg() {
-    try { return JSON.parse(localStorage.getItem('mc-cfg') || 'null'); } catch { return null; }
+function renderFilters() {
+  const used = [...new Set(APPS.map(a => a.fach))];
+  const keys = ["alle", ...Object.keys(FAECHER).filter(k => used.includes(k))];
+  const el = document.getElementById("filters");
+  el.innerHTML = "";
+  keys.forEach(k => {
+    const b = document.createElement("button");
+    b.className = "chip" + (k === filter ? " active" : "");
+    b.textContent = k === "alle" ? "Alle" : FAECHER[k].name;
+    b.onclick = () => { filter = k; renderFilters(); renderList(); };
+    el.appendChild(b);
+  });
 }
 
-function saveCfg() {
-    localStorage.setItem('mc-cfg', JSON.stringify(cfg));
+function card(a) {
+  const f = FAECHER[a.fach] || FAECHER.sonstiges;
+  const meta = [f.name, fmtDatum(a.datum), a.beschreibung].filter(Boolean).join(" · ");
+  const link = document.createElement("a");
+  link.className = "app";
+  link.href = a.pfad;
+  link.innerHTML = `
+    <div class="icon" style="background: var(--${a.fach in FAECHER ? a.fach : "sonstiges"})">${a.emoji || f.emoji}</div>
+    <div class="info"><div class="title"></div><div class="meta"></div></div>
+    <div class="arrow">›</div>`;
+  link.querySelector(".title").textContent = a.titel;
+  link.querySelector(".meta").textContent = meta;
+  return link;
 }
 
-// ── Date helpers ────────────────────────────────────────────────
-function showDate() {
-    const now = new Date();
-    if (now.getHours() >= 16) {
-        const t = new Date(now);
-        t.setDate(t.getDate() + 1);
-        return { d: t, today: false };
-    }
-    return { d: now, today: true };
+function renderList() {
+  const el = document.getElementById("list");
+  el.innerHTML = "";
+  const apps = APPS.filter(a => filter === "alle" || a.fach === filter);
+  if (!apps.length) { el.innerHTML = '<div class="empty">Noch keine Apps in diesem Fach.</div>'; return; }
+  const aktiv = apps.filter(a => !a.archiv);
+  const archiv = apps.filter(a => a.archiv);
+  aktiv.forEach(a => el.appendChild(card(a)));
+  if (archiv.length) {
+    const h = document.createElement("div");
+    h.className = "section";
+    h.textContent = "Ältere Arbeiten";
+    el.appendChild(h);
+    archiv.forEach(a => el.appendChild(card(a)));
+  }
 }
 
-function jsDay(d) { return d.getDay(); } // 0=Sun
-function dayKey(jd) { return { 1:'Mo', 2:'Di', 3:'Mi', 4:'Do', 5:'Fr' }[jd] || null; }
-function toISO(d) { return d.toISOString().split('T')[0]; }
-
-function vacationOn(d) {
-    const s = toISO(d);
-    return (cfg.vacations || []).find(v => s >= v.start && s <= v.end) || null;
-}
-
-function daysLeft(endStr) {
-    const diff = new Date(endStr) - new Date();
-    return Math.ceil(diff / 86400000);
-}
-
-function fmtDate(d) {
-    return d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long' });
-}
-
-// ── Render ──────────────────────────────────────────────────────
-function render() {
-    const { d, today } = showDate();
-    const jd = jsDay(d);
-    const dk = dayKey(jd);
-    const weekend = !dk;
-
-    // Header
-    const statusEl = document.getElementById('s-status');
-    const dayEl = document.getElementById('s-day');
-    const dateEl = document.getElementById('s-date');
-
-    statusEl.textContent = today ? 'HEUTE' : 'MORGEN';
-    statusEl.className = 'status-label ' + (today ? 'today' : 'tomorrow');
-    dayEl.textContent = DAYNAMES[jd === 0 ? 6 : jd - 1];
-    dayEl.className = 'day-name ' + (today ? 'today' : 'tomorrow');
-    dateEl.textContent = fmtDate(d);
-
-    // Vacation & children
-    const vac = (!weekend) ? vacationOn(d) : null;
-    const vacCard = document.getElementById('vacation-card');
-    const childCard = document.getElementById('children-card');
-
-    if (vac) {
-        vacCard.style.display = 'block';
-        document.getElementById('vac-name').textContent = vac.name;
-        const dl = daysLeft(vac.end);
-        document.getElementById('vac-sub').textContent =
-            dl > 0 ? `Noch ${dl} Tag${dl !== 1 ? 'e' : ''}` : 'Letzter Ferientag';
-    } else {
-        vacCard.style.display = 'none';
-    }
-
-    if (weekend) {
-        childCard.innerHTML = `<div class="weekend-inner"><div class="icon">🛋️</div><p>Wochenende – kein Schulstart</p></div>`;
-    } else {
-        renderChildren(dk, !!vac);
-    }
-
-    renderCountdown(dk, today, weekend, vac);
-    renderWeather();
-}
-
-function renderChildren(dk, isVac) {
-    const el = document.getElementById('children-list');
-    el.innerHTML = '';
-    if (!cfg.children.length) {
-        el.innerHTML = '<div style="padding:24px;text-align:center;color:var(--muted);font-size:0.9em;">Keine Kinder — Einstellungen öffnen.</div>';
-        return;
-    }
-    cfg.children.forEach(c => {
-        const s = isVac ? null : (c.schedule[dk] || null);
-        const free = isVac || (s && s.frei);
-        const sport = !free && s && s.sport;
-        const row = document.createElement('div');
-        row.className = 'child-row';
-        row.innerHTML = `
-            <div>
-                <div class="child-name">${esc(c.name)}</div>
-                ${sport ? '<div class="child-badges"><span class="badge badge-sport">🏃 Sport</span></div>' : ''}
-            </div>
-            <div class="child-time${free ? ' frei' : ''}">
-                ${free ? (isVac ? '🏖️' : 'frei') : (s ? s.time : '?')}
-            </div>`;
-        el.appendChild(row);
-    });
-}
-
-function renderCountdown(dk, today, weekend, vac) {
-    const card = document.getElementById('countdown-card');
-    if (!today || weekend || vac || !dk) {
-        card.style.display = 'none';
-        if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
-        return;
-    }
-    function tick() {
-        const now = new Date();
-        const nowM = now.getHours() * 60 + now.getMinutes();
-        const times = cfg.children
-            .map(c => c.schedule[dk])
-            .filter(s => s && !s.frei && s.time)
-            .map(s => { const [h,m] = s.time.split(':').map(Number); return h * 60 + m; })
-            .filter(t => t > nowM)
-            .sort((a,b) => a-b);
-        if (!times.length) { card.style.display = 'none'; clearInterval(tickTimer); return; }
-        const diff = times[0] - nowM;
-        const h = Math.floor(diff / 60), m = diff % 60;
-        let txt;
-        if (diff <= 5) txt = `<strong>Jetzt los!</strong> Schulstart in ${diff} Min.`;
-        else if (diff <= 15) txt = `<strong>Gleich!</strong> Schulstart in ${diff} Min.`;
-        else if (h === 0) txt = `Schulstart in <strong>${m} Min.</strong>`;
-        else if (m === 0) txt = `Schulstart in <strong>${h} Std.</strong>`;
-        else txt = `Schulstart in <strong>${h} Std. ${m} Min.</strong>`;
-        document.getElementById('countdown-txt').innerHTML = txt;
-        card.style.display = 'block';
-    }
-    tick();
-    if (tickTimer) clearInterval(tickTimer);
-    tickTimer = setInterval(tick, 30000);
-}
-
-// ── Weather ─────────────────────────────────────────────────────
-async function fetchWeather() {
-    if (!cfg.city) return;
-    try {
-        let lat = cfg.lat, lon = cfg.lon;
-        if (!lat) {
-            const g = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cfg.city)}&count=1&language=de`).then(r => r.json());
-            if (!g.results?.length) return;
-            lat = g.results[0].latitude;
-            lon = g.results[0].longitude;
-            cfg.lat = lat; cfg.lon = lon;
-            saveCfg();
-        }
-        const { today } = showDate();
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode&forecast_days=3&timezone=auto`;
-        const data = await fetch(url).then(r => r.json());
-        const i = today ? 0 : 1;
-        weatherCache = {
-            tMax: Math.round(data.daily.temperature_2m_max[i]),
-            tMin: Math.round(data.daily.temperature_2m_min[i]),
-            rain: data.daily.precipitation_probability_max[i],
-            code: data.daily.weathercode[i]
-        };
-        renderWeather();
-    } catch {}
-}
-
-function wmoEmoji(c) {
-    if (c === 0) return '☀️';
-    if (c <= 2) return '⛅';
-    if (c <= 3) return '☁️';
-    if (c <= 49) return '🌫️';
-    if (c <= 67) return '🌧️';
-    if (c <= 77) return '❄️';
-    if (c <= 82) return '🌦️';
-    return '⛈️';
-}
-
-function renderWeather() {
-    const card = document.getElementById('weather-card');
-    if (!cfg.city) { card.style.display = 'none'; return; }
-    card.style.display = 'block';
-    const el = document.getElementById('weather-inner');
-    if (!weatherCache) {
-        el.className = 'weather-loading';
-        el.textContent = 'Wetter wird geladen…';
-        return;
-    }
-    const w = weatherCache;
-    const rainTxt = w.rain > 0 ? `${w.rain}% Regen` : 'kein Regen';
-    el.className = 'weather-inner';
-    el.innerHTML = `
-        <div class="weather-icon">${wmoEmoji(w.code)}</div>
-        <div>
-            <div class="temp-range">${w.tMin}° / ${w.tMax}°C</div>
-            <div class="weather-meta">${w.rain > 50 ? '☔' : '💧'} ${rainTxt}</div>
-        </div>`;
-}
-
-// ── Settings ────────────────────────────────────────────────────
-function openSettings() {
-    buildCfgUI();
-    document.getElementById('settings-overlay').classList.add('open');
-}
-function closeSettings() {
-    document.getElementById('settings-overlay').classList.remove('open');
-}
-
-function buildCfgUI() {
-    document.getElementById('cfg-city').value = cfg.city || '';
-    buildChildrenCfg();
-    buildVacationsCfg();
-}
-
-function syncTimes() {
-    cfg.children.forEach((c, ci) => {
-        DAYS.forEach(d => {
-            const el = document.getElementById(`t-${ci}-${d}`);
-            if (el && !c.schedule[d].frei) c.schedule[d].time = el.value || c.schedule[d].time;
-        });
-    });
-}
-
-function buildChildrenCfg() {
-    const wrap = document.getElementById('cfg-children');
-    wrap.innerHTML = '';
-    cfg.children.forEach((c, ci) => {
-        const b = document.createElement('div');
-        b.className = 'sched-block';
-        b.innerHTML = `
-            <div class="sched-header">
-                <input class="sched-name" type="text" value="${esc(c.name)}" placeholder="Name"
-                    oninput="cfg.children[${ci}].name=this.value">
-                ${cfg.children.length > 1 ? `<button class="del-btn" onclick="removeChild(${ci})">✕</button>` : ''}
-            </div>
-            ${DAYS.map(d => {
-                const s = c.schedule[d];
-                return `
-                <div class="sched-row">
-                    <span class="day-lbl">${d}</span>
-                    <input class="time-inp" type="time" id="t-${ci}-${d}" value="${s.frei ? '' : s.time}" ${s.frei ? 'disabled' : ''}>
-                    <button class="tog-btn ${s.frei ? 'on-frei' : ''}" onclick="toggleFrei(${ci},'${d}')">frei</button>
-                    <button class="tog-btn ${s.sport && !s.frei ? 'on-sport' : ''}" onclick="toggleSport(${ci},'${d}')" ${s.frei ? 'disabled' : ''}>🏃</button>
-                </div>`;
-            }).join('')}`;
-        wrap.appendChild(b);
-    });
-}
-
-function buildVacationsCfg() {
-    const wrap = document.getElementById('cfg-vacations');
-    wrap.innerHTML = '';
-    (cfg.vacations || []).forEach((v, i) => {
-        const el = document.createElement('div');
-        el.className = 'vac-row';
-        el.innerHTML = `
-            <div class="vac-row-top">
-                <input class="vac-name" type="text" value="${esc(v.name)}" placeholder="Name"
-                    oninput="cfg.vacations[${i}].name=this.value">
-                <button class="del-btn" onclick="removeVac(${i})">✕</button>
-            </div>
-            <div class="vac-dates">
-                <input type="date" value="${v.start}" oninput="cfg.vacations[${i}].start=this.value">
-                <span>bis</span>
-                <input type="date" value="${v.end}" oninput="cfg.vacations[${i}].end=this.value">
-            </div>`;
-        wrap.appendChild(el);
-    });
-}
-
-function toggleFrei(ci, d) {
-    syncTimes();
-    cfg.children[ci].schedule[d].frei = !cfg.children[ci].schedule[d].frei;
-    if (cfg.children[ci].schedule[d].frei) cfg.children[ci].schedule[d].sport = false;
-    buildChildrenCfg();
-}
-
-function toggleSport(ci, d) {
-    syncTimes();
-    cfg.children[ci].schedule[d].sport = !cfg.children[ci].schedule[d].sport;
-    buildChildrenCfg();
-}
-
-function addChildCfg() {
-    syncTimes();
-    cfg.children.push({ name: `Kind ${cfg.children.length + 1}`, schedule: mkSchedule() });
-    buildChildrenCfg();
-}
-
-function removeChild(ci) {
-    syncTimes();
-    cfg.children.splice(ci, 1);
-    buildChildrenCfg();
-}
-
-function addVacationCfg() {
-    const t = toISO(new Date());
-    if (!cfg.vacations) cfg.vacations = [];
-    cfg.vacations.push({ name: 'Ferien', start: t, end: t });
-    buildVacationsCfg();
-}
-
-function removeVac(i) {
-    cfg.vacations.splice(i, 1);
-    buildVacationsCfg();
-}
-
-function saveSettings() {
-    syncTimes();
-    const newCity = document.getElementById('cfg-city').value.trim();
-    if (newCity !== cfg.city) {
-        cfg.city = newCity;
-        cfg.lat = null; cfg.lon = null;
-        weatherCache = null;
-    }
-    saveCfg();
-    closeSettings();
-    render();
-    fetchWeather();
-}
-
-// ── Wizard ──────────────────────────────────────────────────────
-function wShow(step) {
-    document.querySelectorAll('.wiz-step').forEach(e => e.classList.remove('active'));
-    const el = document.getElementById(`ws-${step}`);
-    if (el) el.classList.add('active');
-}
-
-function wNext(step) {
-    if (step === 1) {
-        const city = document.getElementById('wiz-city').value.trim();
-        if (!city) { document.getElementById('wiz-city').focus(); return; }
-        cfg.city = city;
-        buildWizardForm();
-    }
-    if (step === 2) buildWizardForm();
-    wShow(step + 1);
-}
-
-function wSelectCount(n) {
-    wCount = n;
-    document.querySelectorAll('.count-btn').forEach((b, i) => b.classList.toggle('sel', i + 1 === n));
-    cfg.children = Array.from({ length: n }, (_, i) => ({
-        name: '', schedule: mkSchedule()
-    }));
-}
-
-function buildWizardForm() {
-    cfg.children = Array.from({ length: wCount }, (_, i) => ({
-        name: '', schedule: mkSchedule()
-    }));
-    const wrap = document.getElementById('wiz-children-form');
-    wrap.innerHTML = '';
-    cfg.children.forEach((c, ci) => {
-        const b = document.createElement('div');
-        b.className = 'wiz-child-block';
-        b.innerHTML = `
-            <div class="wiz-child-name-wrap">
-                <input class="wiz-child-name" type="text" placeholder="Name des Kindes" id="wn-${ci}">
-            </div>
-            <div class="wiz-sched-rows">
-                ${DAYS.map(d => `
-                <div class="wiz-sched-row">
-                    <span class="day-lbl">${d}</span>
-                    <input class="time-inp" type="time" value="08:00" id="wt-${ci}-${d}">
-                    <button class="tog-btn" onclick="wTogFrei(${ci},'${d}')">frei</button>
-                    <button class="tog-btn" onclick="wTogSport(${ci},'${d}')">🏃</button>
-                </div>`).join('')}
-            </div>`;
-        wrap.appendChild(b);
-    });
-}
-
-function wTogFrei(ci, d) {
-    const s = cfg.children[ci].schedule[d];
-    s.frei = !s.frei;
-    if (s.frei) s.sport = false;
-    const timeEl = document.getElementById(`wt-${ci}-${d}`);
-    const freiBtn = timeEl.closest('.wiz-sched-row').querySelectorAll('.tog-btn')[0];
-    const sportBtn = timeEl.closest('.wiz-sched-row').querySelectorAll('.tog-btn')[1];
-    freiBtn.classList.toggle('on-frei', s.frei);
-    timeEl.disabled = s.frei;
-    sportBtn.disabled = s.frei;
-    sportBtn.classList.remove('on-sport');
-}
-
-function wTogSport(ci, d) {
-    const s = cfg.children[ci].schedule[d];
-    s.sport = !s.sport;
-    const btn = document.querySelectorAll(`#wt-${ci}-${d}`)[0]
-        ?.closest('.wiz-sched-row')?.querySelectorAll('.tog-btn')[1];
-    if (btn) btn.classList.toggle('on-sport', s.sport);
-}
-
-function wFinish() {
-    cfg.children.forEach((c, ci) => {
-        const nameEl = document.getElementById(`wn-${ci}`);
-        c.name = nameEl?.value.trim() || `Kind ${ci + 1}`;
-        DAYS.forEach(d => {
-            const t = document.getElementById(`wt-${ci}-${d}`);
-            if (t && !c.schedule[d].frei) c.schedule[d].time = t.value || '08:00';
-        });
-    });
-    if (!cfg.vacations) cfg.vacations = [];
-    saveCfg();
-    document.getElementById('wizard').classList.remove('open');
-    render();
-    fetchWeather();
-}
-
-// ── Utils ────────────────────────────────────────────────────────
-function esc(s) {
-    return String(s).replace(/[&<>"']/g, c =>
-        ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-// ── Boot ─────────────────────────────────────────────────────────
-(function init() {
-    const saved = loadCfg();
-    if (saved) {
-        cfg = saved;
-        render();
-        fetchWeather();
-    } else {
-        cfg = { city: '', lat: null, lon: null, children: [], vacations: [] };
-        wSelectCount(2);
-        document.getElementById('wizard').classList.add('open');
-    }
-    setInterval(render, 60000);
-})();
+if (window.navigator.standalone) document.getElementById("hint").style.display = "none";
+renderFilters();
+renderList();
 </script>
 </body>
 </html>

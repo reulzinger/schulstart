@@ -1,0 +1,25 @@
+# Lernecke – Regeln für dieses Repo
+
+Dieses Repo sammelt alle Lern-Apps der Kinder (Klassenarbeiten, Vokabeln, Übungen) an einem Ort.
+Die Seite wird statisch gehostet; die Startseite ist `index.html`.
+
+## Neue Lern-App anlegen
+1. Ordner anlegen: `<fach>-<thema>-<jjjj-mm>/` in Kleinbuchstaben, ohne Umlaute
+   (z. B. `mathe-bruchrechnen-2027-01/`, `englisch-unit3-vokabeln-2027-02/`).
+2. Darin genau eine `index.html`, komplett eigenständig (HTML, CSS, JS in einer Datei).
+   Für ein Quiz: `vorlage/index.html` kopieren und nur den Block `INHALT` (TITEL, FRAGEN) ändern.
+3. In `index.html` (Startseite) oben in der Liste `APPS` einen Eintrag ergänzen (neueste zuerst):
+   `{ titel, fach, pfad: "<ordner>/", datum: "JJJJ-MM-TT", emoji, beschreibung }`.
+4. Ältere Arbeiten nicht löschen, sondern `archiv: true` setzen.
+5. Committen und auf `main` pushen – danach ist die App automatisch online.
+
+## Anforderungen an jede App
+- Muss auf dem iPhone in Safari gut laufen: mobile first, große Buttons (mind. 44 px), kein Hover nötig.
+- Keine Build-Tools, kein Framework. Externe Bibliotheken nur von cdnjs.cloudflare.com oder cdn.jsdelivr.net.
+- Oben ein Link `‹ Lernecke` zurück auf `../`.
+- Sprache: Deutsch, kindgerecht, motivierend. Fehler erklären, nicht nur „falsch“ anzeigen.
+- `localStorage` nur in try/catch verwenden.
+
+## Datenschutz (Repo ist öffentlich!)
+- Keine vollen Namen der Kinder, keine Schule, keine Klasse mit Ort, keine Fotos von Personen.
+- Keine eingescannten Arbeitsblätter oder Schulbuchseiten 1:1 übernehmen – Aufgaben selbst formulieren.
