@@ -109,21 +109,34 @@ const DATA={"paare":[["Mutter","Muter","Nach einem kurzen Vokal steht oft ein do
 
 const $=(s,r)=>(r||document).querySelector(s);
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-function sl(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function ss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
+const SUPA='https://qdpleismjsqlzbonyuuo.supabase.co/rest/v1/lernecke_scores';
+const SKEY='sb_publishable_EPkewEzsB_0xKOFozyTZWg_84zDERL8';
+async function api(url,opt){
+  const ac=new AbortController();const t=setTimeout(()=>ac.abort(),8000);
+  try{
+    const r=await fetch(url,Object.assign({signal:ac.signal},opt,{headers:Object.assign({apikey:SKEY,'Content-Type':'application/json'},(opt&&opt.headers)||{})}));
+    if(!r.ok)throw new Error('http '+r.status);
+    return await r.json();
+  }finally{clearTimeout(t)}
+}
 const SB={
-  load(g){try{const a=JSON.parse(sl('lernecke:'+g+':scores'));return Array.isArray(a)?a.filter(x=>x&&typeof x.p==='number'):[]}catch(e){return[]}},
-  add(g,name,p,info){const a=SB.load(g);const e={n:name,p:p,i:info||'',t:Date.now()};a.push(e);a.sort((x,y)=>y.p-x.p||x.t-y.t);const top=a.slice(0,10);ss('lernecke:'+g+':scores',JSON.stringify(top));return top.findIndex(x=>x.t===e.t&&x.n===e.n&&x.p===e.p)},
-  clean(n){return String(n||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').trim().slice(0,12)},
-  view(g,hi){
-    const box=el('div','sb');const list=SB.load(g);
-    if(!list.length){box.appendChild(el('div','leer','Noch keine Einträge – sei der Erste! 🏆'))}
-    list.forEach((x,i)=>{const z=el('div','z'+(i===hi?' neu':''));
-      z.appendChild(el('span','',(i+1)+'. '+x.n+(x.i?' · '+x.i:'')));z.appendChild(el('span','',x.p+' Punkte'));box.appendChild(z)});
-    box.appendChild(el('p','muted','Die Bestenliste wird nur auf diesem Gerät gespeichert.'));
+  top(g){return api(SUPA+'?game=eq.'+encodeURIComponent(g)+'&select=id,name,points,info&order=points.desc,created_at.asc&limit=10')},
+  async add(g,name,p,info){const r=await api(SUPA+'?select=id',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({game:g,name:name,points:p,info:info||''})});return r[0].id},
+  clean(n){return String(n||'').replace(/[^A-Za-zÄÖÜäöüß0-9 _.\-]/g,'').trim().slice(0,12)},
+  render(list,hi){
+    const box=el('div','sb');
+    if(!list.length)box.appendChild(el('div','leer','Noch keine Einträge – sei der Erste! 🏆'));
+    list.forEach((x,i)=>{const z=el('div','z'+(x.id===hi?' neu':''));
+      z.appendChild(el('span','',(i+1)+'. '+x.name+(x.info?' · '+x.info:'')));z.appendChild(el('span','',x.points+' Punkte'));box.appendChild(z)});
+    box.appendChild(el('p','muted','Die Bestenliste ist online – alle sehen dieselbe Liste.'));
     return box;
+  },
+  view(g,hi){
+    const host=el('div');host.appendChild(el('p','muted','Lade Bestenliste …'));
+    SB.top(g).then(l=>{host.innerHTML='';host.appendChild(SB.render(l,hi))}).catch(()=>{host.innerHTML='';host.appendChild(el('p','muted','Die Bestenliste ist gerade nicht erreichbar 📡 – bist du online?'))});
+    return host;
   }
 };
 function confetti(){
@@ -141,21 +154,29 @@ function endScreen(root,o){
   const sbHost=el('div');
   if(o.p>0){
     const nb=el('div','namebox');
-    const inp=el('input');inp.type='text';inp.maxLength=12;inp.placeholder='Dein Name';inp.value=SB.clean(sl('lernecke:name'));
+    const inp=el('input');inp.type='text';inp.maxLength=12;inp.placeholder='Dein Name';
     inp.setAttribute('autocomplete','off');inp.setAttribute('autocapitalize','words');inp.setAttribute('enterkeyhint','done');inp.setAttribute('aria-label','Dein Name');
     const b=el('button','','Eintragen');b.type='button';
-    const go=()=>{
-      const n=SB.clean(inp.value)||'Spieler';ss('lernecke:name',n);
-      const idx=SB.add(o.g,n,o.p,o.info);
-      nb.remove();sbHost.innerHTML='';
-      sbHost.appendChild(el('h2','',idx>=0?'🏆 Platz '+(idx+1)+' – super!':'🏆 Bestenliste'));
-      sbHost.appendChild(SB.view(o.g,idx));
+    const err=el('p','msg bad','');
+    const go=async()=>{
+      if(b.disabled)return;
+      const n=SB.clean(inp.value)||'Spieler';
+      b.disabled=true;b.textContent='…';err.textContent='';
+      let id;
+      try{id=await SB.add(o.g,n,o.p,o.info)}
+      catch(e){b.disabled=false;b.textContent='Eintragen';err.textContent='Das hat nicht geklappt – bist du online? Versuch es nochmal.';return}
+      nb.remove();err.remove();sbHost.innerHTML='';
+      try{
+        const top=await SB.top(o.g);const idx=top.findIndex(x=>x.id===id);
+        sbHost.appendChild(el('h2','',idx>=0?'🏆 Platz '+(idx+1)+' – super!':'🏆 Eingetragen!'));
+        sbHost.appendChild(SB.render(top,id));
+      }catch(e){sbHost.appendChild(el('h2','','🏆 Eingetragen!'));sbHost.appendChild(el('p','muted','Die Liste ist gerade nicht ladbar.'))}
     };
     b.onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
-    nb.appendChild(inp);nb.appendChild(b);card.appendChild(nb);
+    nb.appendChild(inp);nb.appendChild(b);card.appendChild(nb);card.appendChild(err);
     sbHost.appendChild(el('p','muted','Trag deinen Namen ein, dann kommst du in die Bestenliste.'));
   }else{
-    sbHost.appendChild(el('h2','','🏆 Bestenliste'));sbHost.appendChild(SB.view(o.g,-1));
+    sbHost.appendChild(el('h2','','🏆 Bestenliste'));sbHost.appendChild(SB.view(o.g));
   }
   card.appendChild(sbHost);root.appendChild(card);
   if(o.p>0)confetti();
@@ -166,7 +187,7 @@ function endScreen(root,o){
 // Knöpfe "Bestenliste" auf dem Startbildschirm
 function boardButtons(root,defs){
   const host=el('div');const row=el('div','row');
-  defs.forEach(d=>{const b=el('button','btn sec','🏆 '+d[0]);b.onclick=()=>{host.innerHTML='';host.appendChild(el('h2','','🏆 '+d[0]));host.appendChild(SB.view(d[1],-1))};row.appendChild(b)});
+  defs.forEach(d=>{const b=el('button','btn sec','🏆 '+d[0]);b.onclick=()=>{host.innerHTML='';host.appendChild(el('h2','','🏆 '+d[0]));host.appendChild(SB.view(d[1]))};row.appendChild(b)});
   root.appendChild(row);root.appendChild(host);
 }
 function timerBar(bar,left,total){bar.style.width=Math.max(0,left/total*100)+'%';bar.style.background=left/total<.25?'var(--bad)':'var(--accent)'}

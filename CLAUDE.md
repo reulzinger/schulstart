@@ -25,3 +25,6 @@ Die Seite wird statisch gehostet; die Startseite ist `index.html`.
 ## Datenschutz (Repo ist öffentlich!)
 - Nur Vornamen (Elias, Mia) auf der Startseite; keine vollen Namen der Kinder, keine Schule, keine Klasse mit Ort, keine Fotos von Personen.
 - Keine eingescannten Arbeitsblätter oder Schulbuchseiten 1:1 übernehmen – Aufgaben selbst formulieren.
+
+## Bestenlisten (online)
+Die fünf Spiele speichern Bestenlisten online in Supabase (Projekt helaunow.de, Tabelle `lernecke_scores`, RLS: nur lesen + eintragen, Punkte-Obergrenzen pro Spiel per Check-Constraint). Im Repo steht nur der öffentliche „publishable“ Key – der ist dafür gedacht. Keine Service-/Secret-Keys ins Repo! Lokal wird nichts gespeichert.
