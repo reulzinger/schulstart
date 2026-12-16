@@ -12,7 +12,7 @@ Die Seite wird statisch gehostet; die Startseite ist `index.html`.
    `{ kind, titel, fach, pfad: "<ordner>/", datum: "JJJJ-MM-TT", emoji, beschreibung }`.
    `kind` ist `elias`, `mia` oder `alle` (bestimmt, unter welchem Kind die Kachel erscheint).
    `titel` ist der Text auf der Kachel, z. B. „Mathetest am 17.12.2026“.
-4. Ältere Arbeiten nicht löschen, sondern `archiv: true` setzen.
+4. Ältere Arbeiten nicht löschen, sondern `archiv: true` setzen. Auf der Startseite gibt es pro Kind einen einklappbaren „Archiv“-Bereich; mit dem 📦-Knopf auf der Kachel legt man eine Arbeit auf dem jeweiligen Gerät selbst ins Archiv (↩️ holt sie zurück).
 5. Committen und auf `main` pushen – danach ist die App automatisch online.
 
 ## Anforderungen an jede App

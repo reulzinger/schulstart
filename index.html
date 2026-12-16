@@ -36,6 +36,12 @@ display:grid;gap:4px;justify-items:center;align-content:center;box-shadow:0 4px 
 .tab.active{background:var(--c);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.22),var(--shadow-s)}
 .tab.active .dot{background:rgba(255,255,255,.28)!important}
 .kacheln{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.kwrap{position:relative;display:flex}
+.kwrap a.kachel{flex:1}
+.ab{position:absolute;top:2px;right:2px;width:44px;height:44px;border:0;background:transparent;font-size:1.05rem;cursor:pointer;opacity:.55;border-radius:50%}
+.ab:active{background:#fbf3e6;opacity:1}
+.archivkopf{grid-column:1/-1;font:inherit;font-weight:800;min-height:48px;border:0;border-radius:16px;background:#fff;color:var(--muted);box-shadow:0 4px 0 #eadfce,var(--shadow-s);cursor:pointer;margin-top:6px}
+.archivkopf:active{transform:translateY(3px);box-shadow:0 1px 0 #eadfce}
 a.kachel{display:flex;flex-direction:column;gap:12px;justify-content:space-between;min-height:150px;text-decoration:none;color:inherit;background:#fff;border-radius:var(--r);padding:14px;
 box-shadow:0 5px 0 #eadfce,var(--shadow);transition:transform .1s,box-shadow .1s;animation:rise .4s ease both}
 a.kachel:active{transform:translateY(4px);box-shadow:0 1px 0 #eadfce,var(--shadow-s)}
@@ -73,7 +79,7 @@ a.kachel.archiv{opacity:.6}
   - titel:  Text auf der Kachel, z. B. "Mathetest am 17.12.2026"
   - pfad:   Ordnername der App (mit Schrägstrich am Ende)
   - fach:   deutsch | mathe | englisch | sachunterricht | franzoesisch | sonstiges
-  - archiv: true, wenn die Arbeit vorbei ist (rutscht dann nach unten)
+  - archiv: true, wenn die Arbeit vorbei ist (landet im einklappbaren Archiv)
 */
 const APPS = [
   { kind: "alle", titel: "Wortraten", fach: "deutsch", pfad: "deutsch-wortraten-2026-12/", datum: "2026-12-16", emoji: "🟩", beschreibung: "Wordle-Spiel: Errate das Wort in 6 Versuchen – mit Bestenliste" },
@@ -129,10 +135,20 @@ function renderTabs() {
   });
 }
 
+const AKEY = "lernecke:archiv";
+function ladeArchiv() { try { return JSON.parse(localStorage.getItem(AKEY)) || {}; } catch (e) { return {}; } }
+function speicherArchiv(m) { try { localStorage.setItem(AKEY, JSON.stringify(m)); } catch (e) {} }
+function istArchiv(a) { const m = ladeArchiv(); return a.pfad in m ? !!m[a.pfad] : !!a.archiv; }
+function setArchiv(a, v) { const m = ladeArchiv(); m[a.pfad] = v; speicherArchiv(m); }
+let archivOffen = false;
+
 function kachel(a, idx) {
   const f = FAECHER[a.fach] || FAECHER.sonstiges;
+  const arch = istArchiv(a);
+  const wrap = document.createElement("div");
+  wrap.className = "kwrap";
   const link = document.createElement("a");
-  link.className = "kachel" + (a.archiv ? " archiv" : "");
+  link.className = "kachel" + (arch ? " archiv" : "");
   link.href = a.pfad;
   if (a.beschreibung) link.title = a.beschreibung;
   link.innerHTML = '<div class="icon"></div><div><div class="title"></div><div class="meta"></div></div>';
@@ -142,7 +158,14 @@ function kachel(a, idx) {
   link.querySelector(".icon").textContent = a.emoji || f.emoji;
   link.querySelector(".title").textContent = a.titel;
   link.querySelector(".meta").textContent = f.name;
-  return link;
+  const b = document.createElement("button");
+  b.className = "ab"; b.type = "button";
+  b.textContent = arch ? "↩️" : "📦";
+  b.setAttribute("aria-label", arch ? "Zurück aus dem Archiv holen" : "Ins Archiv legen");
+  b.title = arch ? "Zurück aus dem Archiv" : "Ins Archiv";
+  b.onclick = () => { setArchiv(a, !arch); renderList(); };
+  wrap.appendChild(link); wrap.appendChild(b);
+  return wrap;
 }
 
 function renderList() {
@@ -154,13 +177,22 @@ function renderList() {
     d.className = "empty"; d.textContent = KINDER[aktiv].leer;
     el.appendChild(d); return;
   }
-  apps.filter(a => !a.archiv).forEach((a, i) => el.appendChild(kachel(a, i)));
-  const archiv = apps.filter(a => a.archiv);
+  const aktuell = apps.filter(a => !istArchiv(a));
+  const archiv = apps.filter(a => istArchiv(a));
+  if (!aktuell.length) {
+    const d = document.createElement("div");
+    d.className = "empty"; d.textContent = "Alles erledigt – nichts Aktuelles. 🎉";
+    el.appendChild(d);
+  }
+  aktuell.forEach((a, i) => el.appendChild(kachel(a, i)));
   if (archiv.length) {
-    const h = document.createElement("div");
-    h.className = "section"; h.textContent = "Ältere Arbeiten";
+    const h = document.createElement("button");
+    h.type = "button"; h.className = "archivkopf";
+    h.textContent = "📦 Archiv (" + archiv.length + ") " + (archivOffen ? "▴" : "▾");
+    h.setAttribute("aria-expanded", archivOffen ? "true" : "false");
+    h.onclick = () => { archivOffen = !archivOffen; renderList(); };
     el.appendChild(h);
-    archiv.forEach(a => el.appendChild(kachel(a)));
+    if (archivOffen) archiv.forEach(a => el.appendChild(kachel(a)));
   }
 }
 
