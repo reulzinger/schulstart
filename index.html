@@ -26,31 +26,27 @@
     header { margin: 8px 0 20px; }
     h1 { font-size: 2em; font-weight: 800; letter-spacing: -0.02em; }
     .sub { color: var(--muted); margin-top: 4px; }
-    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; scrollbar-width: none; }
-    .filters::-webkit-scrollbar { display: none; }
-    .chip {
-      border: 2px solid var(--border); background: var(--card); color: var(--text);
-      border-radius: 999px; padding: 8px 14px; font-size: 0.95em; font-weight: 600;
-      white-space: nowrap; cursor: pointer;
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+    .tab {
+      border: 2px solid var(--border); background: var(--card); color: var(--text); font: inherit;
+      border-radius: 16px; padding: 12px 6px; min-height: 64px; font-weight: 700; font-size: 1.02em;
+      cursor: pointer; display: grid; gap: 4px; justify-items: center; align-content: center;
     }
-    .chip.active { background: var(--text); border-color: var(--text); color: #fff; }
-    .list { display: grid; gap: 12px; }
-    a.app {
-      display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit;
-      background: var(--card); border: 2px solid var(--border); border-radius: var(--r);
-      padding: 16px; transition: transform .1s;
+    .tab .dot { width: 30px; height: 30px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-size: .9em; }
+    .tab.active { border-color: var(--text); box-shadow: 0 0 0 1px var(--text) inset; }
+    .kacheln { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    a.kachel {
+      display: flex; flex-direction: column; gap: 10px; justify-content: space-between; min-height: 140px;
+      text-decoration: none; color: inherit; background: var(--card); border: 2px solid var(--border);
+      border-radius: var(--r); padding: 14px; transition: transform .1s;
     }
-    a.app:active { transform: scale(0.98); }
-    .icon {
-      flex: 0 0 52px; height: 52px; border-radius: 14px; display: grid; place-items: center;
-      font-size: 1.7em; color: #fff;
-    }
-    .info { flex: 1; min-width: 0; }
-    .title { font-weight: 700; font-size: 1.08em; }
-    .meta { color: var(--muted); font-size: 0.88em; margin-top: 3px; }
-    .arrow { color: var(--muted); font-size: 1.4em; }
-    .section { font-size: 0.8em; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 18px 4px 2px; }
-    .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+    a.kachel:active { transform: scale(0.97); }
+    a.kachel.archiv { opacity: .65; }
+    .icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 1.6em; color: #fff; }
+    .title { font-weight: 700; font-size: 1.05em; line-height: 1.25; }
+    .meta { color: var(--muted); font-size: 0.85em; margin-top: 3px; font-weight: 600; }
+    .section { grid-column: 1 / -1; font-size: 0.8em; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 10px 4px 0; }
+    .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px 0; font-weight: 600; }
     .hint {
       margin-top: 28px; background: var(--card); border: 2px dashed var(--border);
       border-radius: var(--r); padding: 14px 16px; font-size: 0.9em; color: var(--muted); line-height: 1.45;
@@ -64,8 +60,8 @@
       <p class="sub">Alle Lern-Apps an einem Ort.</p>
     </header>
 
-    <div class="filters" id="filters"></div>
-    <div class="list" id="list"></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="kacheln" id="list"></div>
 
     <div class="hint" id="hint">
       📱 <b>Tipp fürs iPhone:</b> In Safari unten auf „Teilen“ tippen und
@@ -77,16 +73,23 @@
 /*
   NEUE APP EINTRAGEN:
   Einfach ein Objekt oben in die Liste APPS einfügen (neueste zuerst).
+  - kind:   elias | mia | alle   (wem gehört die App? „alle“ = für alle Kinder)
+  - titel:  Text auf der Kachel, z. B. "Mathetest am 17.12.2026"
   - pfad:   Ordnername der App (mit Schrägstrich am Ende)
   - fach:   deutsch | mathe | englisch | sachunterricht | franzoesisch | sonstiges
-  - datum:  Datum der Klassenarbeit (JJJJ-MM-TT) oder leer lassen
   - archiv: true, wenn die Arbeit vorbei ist (rutscht dann nach unten)
 */
 const APPS = [
-  { titel: "Mathe – Klassenarbeit 3", fach: "mathe", pfad: "mathe-klassenarbeit3-2026-12/", datum: "2026-12-17", emoji: "📐", beschreibung: "Klammern, schriftlich rechnen, Strecke/Strahl/Gerade, senkrecht & parallel, Koordinaten – mit Auswertung" },
-  { titel: "MorgenCheck", fach: "sonstiges", pfad: "morgencheck/", emoji: "⏰", beschreibung: "Was steht heute an? Stundenplan & Wetter" },
-  { titel: "Vorlage: Quiz", fach: "sonstiges", pfad: "vorlage/", emoji: "🧩", beschreibung: "Beispiel-Quiz, Grundlage für neue Lern-Apps" },
+  { kind: "elias", titel: "Mathetest am 17.12.2026", fach: "mathe", pfad: "mathe-klassenarbeit3-2026-12/", datum: "2026-12-17", emoji: "📐", beschreibung: "Klammern, schriftlich rechnen, Strecke/Strahl/Gerade, senkrecht & parallel, Koordinaten – mit Auswertung" },
+  { kind: "alle", titel: "MorgenCheck", fach: "sonstiges", pfad: "morgencheck/", emoji: "⏰", beschreibung: "Was steht heute an? Stundenplan & Wetter" },
+  { kind: "alle", titel: "Vorlage: Quiz", fach: "sonstiges", pfad: "vorlage/", emoji: "🧩", beschreibung: "Beispiel-Quiz, Grundlage für neue Lern-Apps" },
 ];
+
+const KINDER = {
+  elias: { name: "Elias", initial: "E", farbe: "#4c8bf5", leer: "Noch keine Apps für Elias." },
+  mia: { name: "Mia", initial: "M", farbe: "#e85d75", leer: "Noch keine Apps für Mia." },
+  alle: { name: "Für alle", initial: "★", farbe: "#7a8699", leer: "Hier ist noch nichts." },
+};
 
 const FAECHER = {
   deutsch: { name: "Deutsch", emoji: "✏️" },
@@ -97,62 +100,69 @@ const FAECHER = {
   sonstiges: { name: "Sonstiges", emoji: "⭐" },
 };
 
-let filter = "alle";
+const KEY = "lernecke:kind";
+let aktiv = "elias";
+try {
+  const h = location.hash.replace("#", "");
+  const gespeichert = localStorage.getItem(KEY);
+  aktiv = KINDER[h] ? h : KINDER[gespeichert] ? gespeichert : "elias";
+} catch (e) {}
 
-function fmtDatum(d) {
-  if (!d) return "";
-  const [y, m, t] = d.split("-");
-  return `Arbeit am ${t}.${m}.${y}`;
-}
-
-function renderFilters() {
-  const used = [...new Set(APPS.map(a => a.fach))];
-  const keys = ["alle", ...Object.keys(FAECHER).filter(k => used.includes(k))];
-  const el = document.getElementById("filters");
+function renderTabs() {
+  const el = document.getElementById("tabs");
   el.innerHTML = "";
-  keys.forEach(k => {
+  Object.keys(KINDER).forEach(k => {
     const b = document.createElement("button");
-    b.className = "chip" + (k === filter ? " active" : "");
-    b.textContent = k === "alle" ? "Alle" : FAECHER[k].name;
-    b.onclick = () => { filter = k; renderFilters(); renderList(); };
+    b.className = "tab" + (k === aktiv ? " active" : "");
+    b.innerHTML = '<span class="dot"></span><span class="n"></span>';
+    b.querySelector(".dot").style.background = KINDER[k].farbe;
+    b.querySelector(".dot").textContent = KINDER[k].initial;
+    b.querySelector(".n").textContent = KINDER[k].name;
+    b.onclick = () => {
+      aktiv = k;
+      try { localStorage.setItem(KEY, k); } catch (e) {}
+      try { history.replaceState(null, "", "#" + k); } catch (e) {}
+      renderTabs(); renderList();
+    };
     el.appendChild(b);
   });
 }
 
-function card(a) {
+function kachel(a) {
   const f = FAECHER[a.fach] || FAECHER.sonstiges;
-  const meta = [f.name, fmtDatum(a.datum), a.beschreibung].filter(Boolean).join(" · ");
   const link = document.createElement("a");
-  link.className = "app";
+  link.className = "kachel" + (a.archiv ? " archiv" : "");
   link.href = a.pfad;
-  link.innerHTML = `
-    <div class="icon" style="background: var(--${a.fach in FAECHER ? a.fach : "sonstiges"})">${a.emoji || f.emoji}</div>
-    <div class="info"><div class="title"></div><div class="meta"></div></div>
-    <div class="arrow">›</div>`;
+  if (a.beschreibung) link.title = a.beschreibung;
+  link.innerHTML = '<div class="icon"></div><div><div class="title"></div><div class="meta"></div></div>';
+  link.querySelector(".icon").style.background = `var(--${a.fach in FAECHER ? a.fach : "sonstiges"})`;
+  link.querySelector(".icon").textContent = a.emoji || f.emoji;
   link.querySelector(".title").textContent = a.titel;
-  link.querySelector(".meta").textContent = meta;
+  link.querySelector(".meta").textContent = f.name;
   return link;
 }
 
 function renderList() {
   const el = document.getElementById("list");
   el.innerHTML = "";
-  const apps = APPS.filter(a => filter === "alle" || a.fach === filter);
-  if (!apps.length) { el.innerHTML = '<div class="empty">Noch keine Apps in diesem Fach.</div>'; return; }
-  const aktiv = apps.filter(a => !a.archiv);
+  const apps = APPS.filter(a => a.kind === aktiv);
+  if (!apps.length) {
+    const d = document.createElement("div");
+    d.className = "empty"; d.textContent = KINDER[aktiv].leer;
+    el.appendChild(d); return;
+  }
+  apps.filter(a => !a.archiv).forEach(a => el.appendChild(kachel(a)));
   const archiv = apps.filter(a => a.archiv);
-  aktiv.forEach(a => el.appendChild(card(a)));
   if (archiv.length) {
     const h = document.createElement("div");
-    h.className = "section";
-    h.textContent = "Ältere Arbeiten";
+    h.className = "section"; h.textContent = "Ältere Arbeiten";
     el.appendChild(h);
-    archiv.forEach(a => el.appendChild(card(a)));
+    archiv.forEach(a => el.appendChild(kachel(a)));
   }
 }
 
 if (window.navigator.standalone) document.getElementById("hint").style.display = "none";
-renderFilters();
+renderTabs();
 renderList();
 </script>
 </body>

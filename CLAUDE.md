@@ -9,7 +9,9 @@ Die Seite wird statisch gehostet; die Startseite ist `index.html`.
 2. Darin genau eine `index.html`, komplett eigenständig (HTML, CSS, JS in einer Datei).
    Für ein Quiz: `vorlage/index.html` kopieren und nur den Block `INHALT` (TITEL, FRAGEN) ändern.
 3. In `index.html` (Startseite) oben in der Liste `APPS` einen Eintrag ergänzen (neueste zuerst):
-   `{ titel, fach, pfad: "<ordner>/", datum: "JJJJ-MM-TT", emoji, beschreibung }`.
+   `{ kind, titel, fach, pfad: "<ordner>/", datum: "JJJJ-MM-TT", emoji, beschreibung }`.
+   `kind` ist `elias`, `mia` oder `alle` (bestimmt, unter welchem Kind die Kachel erscheint).
+   `titel` ist der Text auf der Kachel, z. B. „Mathetest am 17.12.2026“.
 4. Ältere Arbeiten nicht löschen, sondern `archiv: true` setzen.
 5. Committen und auf `main` pushen – danach ist die App automatisch online.
 
@@ -21,5 +23,5 @@ Die Seite wird statisch gehostet; die Startseite ist `index.html`.
 - `localStorage` nur in try/catch verwenden.
 
 ## Datenschutz (Repo ist öffentlich!)
-- Keine vollen Namen der Kinder, keine Schule, keine Klasse mit Ort, keine Fotos von Personen.
+- Nur Vornamen (Elias, Mia) auf der Startseite; keine vollen Namen der Kinder, keine Schule, keine Klasse mit Ort, keine Fotos von Personen.
 - Keine eingescannten Arbeitsblätter oder Schulbuchseiten 1:1 übernehmen – Aufgaben selbst formulieren.
