@@ -47,7 +47,7 @@ p{line-height:1.45;margin-bottom:8px}
 .sl{width:40px;height:50px;border-bottom:4px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.7em;font-weight:800;text-transform:uppercase}
 .lt{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
 .l{width:52px;height:56px;border:2px solid var(--border);border-radius:12px;background:#fff;font:inherit;font-size:1.6em;font-weight:800;text-transform:uppercase;color:var(--text);cursor:pointer;padding:0}
-.l:disabled{opacity:.25}
+.l:disabled{opacity:.25}.row .btn{padding:13px 6px;font-size:1em}
 .thema{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .thema .btn{margin:0}
 
@@ -195,14 +195,14 @@ function timerBar(bar,left,total){bar.style.width=Math.max(0,left/total*100)+'%'
 
 const app=$('#app');
 const WORDSET=new Set(DATA.all);
-const DUR=120;
-let queue=[],word='',letters=[],ans=[],score=0,solved=0,left=DUR,timer=null,lock=false,theme='',barEl,msgEl,slotsEl,ltEl;
+const DUR=150;
+let queue=[],word='',letters=[],ans=[],hints=0,score=0,solved=0,left=DUR,timer=null,lock=false,theme='',barEl,msgEl,slotsEl,ltEl;
 const sortL=s=>s.split('').sort().join('');
 function home(){
   clearInterval(timer);app.innerHTML='';$('#info').textContent='';
   const c=el('div','card');
   c.appendChild(el('p','','Die Buchstaben sind durcheinander geraten! Tippe sie in der richtigen Reihenfolge an und bilde das Wort.'));
-  c.appendChild(el('p','muted','2 Minuten Zeit. Pro Wort gibt es 10 Punkte für jeden Buchstaben. Such dir ein Thema aus:'));
+  c.appendChild(el('p','muted','2½ Minuten Zeit. Der erste Buchstabe ist schon gesetzt. Pro Wort gibt es 10 Punkte für jeden Buchstaben. Mit 💡 Tipp bekommst du den nächsten Buchstaben (kostet 10 Punkte). Such dir ein Thema aus:'));
   app.appendChild(c);
   const g=el('div','thema');
   Object.keys(DATA.themen).forEach(k=>{const t=DATA.themen[k];const b=el('button','btn acc',t[1]+' '+t[0]);b.onclick=()=>start(k);g.appendChild(b)});
@@ -212,7 +212,7 @@ function home(){
 }
 function start(k){
   theme=k;const pool=k==='alle'?[].concat(...Object.values(DATA.themen).map(t=>t[2])):DATA.themen[k][2];
-  queue=shuffle([...new Set(pool)]);score=0;solved=0;left=DUR;lock=false;
+  queue=shuffle([...new Set(pool)].filter(w=>w.length<=6));score=0;solved=0;left=DUR;lock=false;
   app.innerHTML='';
   const bar=el('div','bar');barEl=el('div');bar.appendChild(barEl);app.appendChild(bar);
   const th=k==='alle'?'🎲 Alles gemischt':DATA.themen[k][1]+' '+DATA.themen[k][0];
@@ -223,8 +223,9 @@ function start(k){
   const row=el('div','row');
   const bk=el('button','btn sec','⌫');bk.setAttribute('aria-label','Löschen');bk.onclick=back;
   const mx=el('button','btn sec','🔀');mx.setAttribute('aria-label','Mischen');mx.onclick=remix;
-  const sk=el('button','btn sec','Weiter ⏭');sk.onclick=skip;
-  row.appendChild(bk);row.appendChild(mx);row.appendChild(sk);app.appendChild(row);
+  const hi=el('button','btn sec','💡 Tipp');hi.onclick=hint;
+  const sk=el('button','btn sec','⏭');sk.setAttribute('aria-label','Überspringen');sk.onclick=skip;
+  row.appendChild(bk);row.appendChild(mx);row.appendChild(hi);row.appendChild(sk);app.appendChild(row);
   nextWord();tick();
   const t0=Date.now();clearInterval(timer);
   timer=setInterval(()=>{left=DUR-(Date.now()-t0)/1000;if(left<=0){left=0;tick();finish()}else tick()},250);
@@ -232,8 +233,9 @@ function start(k){
 function tick(){timerBar(barEl,left,DUR);$('#info').textContent='⏱ '+Math.ceil(left)+' s · '+score+' Pkt'}
 function scramble(w){let a;let n=0;do{a=shuffle(w.split(''));n++}while(a.join('')===w&&n<50);return a}
 function nextWord(){
-  if(!queue.length)queue=shuffle(DATA.themen[theme==='alle'?Object.keys(DATA.themen)[0]:theme][2]);
-  word=queue.pop();letters=scramble(word).map((ch,i)=>({ch,used:false}));ans=[];lock=false;msgEl.textContent='';msgEl.className='msg';draw();
+  if(!queue.length)queue=shuffle(DATA.themen[theme==='alle'?Object.keys(DATA.themen)[0]:theme][2].filter(w=>w.length<=6));
+  word=queue.pop();letters=scramble(word).map((ch,i)=>({ch,used:false}));ans=[];hints=0;lock=false;
+  const f=letters.findIndex(l=>l.ch===word[0]);letters[f].used=true;ans.push(f);msgEl.textContent='';msgEl.className='msg';draw();
 }
 function remix(){if(lock)return;const rest=shuffle(letters.map((l,i)=>i).filter(i=>!letters[i].used));const chars=rest.map(i=>letters[i].ch);const sh=shuffle(chars);rest.forEach((i,j)=>letters[i].ch=sh[j]);draw()}
 function draw(){
@@ -247,16 +249,28 @@ function add(i){
   letters[i].used=true;ans.push(i);draw();
   if(ans.length===word.length)check();
 }
-function back(){if(lock||!ans.length)return;letters[ans.pop()].used=false;msgEl.textContent='';draw()}
+function back(){if(lock||ans.length<=1)return;letters[ans.pop()].used=false;msgEl.textContent='';draw()}
+function hint(){
+  if(lock)return;
+  let k=0;while(k<ans.length&&letters[ans[k]].ch===word[k])k++;
+  while(ans.length>k)letters[ans.pop()].used=false;
+  if(k>=word.length)return;
+  const i=letters.findIndex(l=>!l.used&&l.ch===word[k]);
+  if(i<0)return;
+  letters[i].used=true;ans.push(i);hints++;
+  msgEl.textContent='💡 Tipp: Der nächste Buchstabe ist gesetzt (−10 Punkte).';msgEl.className='msg';
+  draw();
+  if(ans.length===word.length)check();
+}
 function check(){
   const s=ans.map(i=>letters[i].ch).join('');
   if(s===word||(sortL(s)===sortL(word)&&WORDSET.has(s))){
-    const p=word.length*10;score+=p;solved++;lock=true;tick();
+    const p=Math.max(10,word.length*10-hints*10);score+=p;solved++;lock=true;tick();
     msgEl.textContent='✔ '+s.toUpperCase()+' – +'+p+' Punkte';msgEl.className='msg ok';
     setTimeout(()=>{if(left>0)nextWord()},700);
   }else{
     lock=true;msgEl.textContent='Fast! Das ist es noch nicht – probier es nochmal.';msgEl.className='msg bad';slotsEl.classList.add('shake');
-    setTimeout(()=>{if(left<=0)return;letters.forEach(l=>l.used=false);ans=[];lock=false;slotsEl.classList.remove('shake');draw()},800);
+    setTimeout(()=>{if(left<=0)return;letters.forEach(l=>l.used=false);ans=[];const f=letters.findIndex(l=>l.ch===word[0]);letters[f].used=true;ans.push(f);lock=false;slotsEl.classList.remove('shake');draw()},800);
   }
 }
 function skip(){if(lock)return;msgEl.textContent='Das Wort war: '+word.toUpperCase();msgEl.className='msg';lock=true;setTimeout(()=>{if(left>0)nextWord()},900)}
