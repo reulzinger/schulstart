@@ -138,7 +138,7 @@ function renderTabs() {
 const AKEY = "lernecke:archiv";
 function ladeArchiv() { try { return JSON.parse(localStorage.getItem(AKEY)) || {}; } catch (e) { return {}; } }
 function speicherArchiv(m) { try { localStorage.setItem(AKEY, JSON.stringify(m)); } catch (e) {} }
-function istArchiv(a) { const m = ladeArchiv(); return a.pfad in m ? !!m[a.pfad] : !!a.archiv; }
+function istArchiv(a) { if (a.kind === "alle") return false; const m = ladeArchiv(); return a.pfad in m ? !!m[a.pfad] : !!a.archiv; }
 function setArchiv(a, v) { const m = ladeArchiv(); m[a.pfad] = v; speicherArchiv(m); }
 let archivOffen = false;
 
@@ -164,7 +164,7 @@ function kachel(a, idx) {
   b.setAttribute("aria-label", arch ? "Zurück aus dem Archiv holen" : "Ins Archiv legen");
   b.title = arch ? "Zurück aus dem Archiv" : "Ins Archiv";
   b.onclick = () => { setArchiv(a, !arch); renderList(); };
-  wrap.appendChild(link); wrap.appendChild(b);
+  wrap.appendChild(link); if (a.kind !== "alle") wrap.appendChild(b);
   return wrap;
 }
 
