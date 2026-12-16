@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#fff8ef">
+<title>Wörter-Wirrwarr – Lernecke</title>
+<style>
+:root{--bg:#fff8ef;--card:#fff;--text:#2b2a33;--muted:#8a8696;--border:#f0e6d8;--accent:#4c8bf5;--ok:#2bb673;--bad:#e85d75;--gelb:#e8b230;--grau:#9a96a6;--r:18px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:max(16px,env(safe-area-inset-top)) 14px 40px;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+.wrap{max-width:520px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;min-height:44px}
+.back{color:var(--muted);text-decoration:none;font-weight:600;padding:10px 0;display:inline-block}
+.info{color:var(--muted);font-weight:700}
+h1{font-size:1.5em;font-weight:800;margin-bottom:10px}
+h2{font-size:1.15em;margin-bottom:8px}
+.card{background:var(--card);border:2px solid var(--border);border-radius:var(--r);padding:18px 16px;margin-bottom:12px}
+p{line-height:1.45;margin-bottom:8px}
+.muted{color:var(--muted);font-size:.92em}
+.btn{display:block;width:100%;min-height:50px;margin-top:10px;padding:13px;border:0;border-radius:14px;background:var(--text);color:#fff;font:inherit;font-size:1.05em;font-weight:700;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--text);border:2px solid var(--border)}
+.btn.acc{background:var(--accent)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:10px}.row .btn{margin-top:10px}
+.bar{height:10px;background:var(--border);border-radius:99px;overflow:hidden;margin:6px 0 12px}
+.bar div{height:100%;width:100%;background:var(--accent)}
+.msg{min-height:1.5em;font-weight:700;text-align:center;margin:6px 0;line-height:1.35}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.big{font-size:3em;text-align:center;margin:4px 0}
+.score{font-size:1.6em;font-weight:800;text-align:center;margin-bottom:6px}
+.namebox{display:flex;gap:8px;margin:12px 0 4px}
+.namebox input{flex:1;min-width:0;font:inherit;font-size:1.1em;padding:12px;border:2px solid var(--border);border-radius:12px;-webkit-user-select:text;user-select:text}
+.namebox button{min-height:48px;padding:0 16px;border:0;border-radius:12px;background:var(--ok);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.sb{margin-top:10px}
+.sb .z{display:flex;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:10px;font-weight:600}
+.sb .z:nth-child(odd){background:#fdf3e4}
+.sb .z.neu{background:#dff5ea;outline:2px solid var(--ok)}
+.sb .z span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb .leer{color:var(--muted);padding:8px 10px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hidden{display:none}
+
+.slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.sl{width:40px;height:50px;border-bottom:4px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.7em;font-weight:800;text-transform:uppercase}
+.lt{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.l{width:52px;height:56px;border:2px solid var(--border);border-radius:12px;background:#fff;font:inherit;font-size:1.6em;font-weight:800;text-transform:uppercase;color:var(--text);cursor:pointer;padding:0}
+.l:disabled{opacity:.25}
+.thema{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.thema .btn{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../#alle">‹ Lernecke</a><span class="info" id="info"></span></div>
+  <h1>🌀 Wörter-Wirrwarr</h1>
+  <div id="app"></div>
+</div>
+<script>
+const DATA={"all":["abend","adler","affe","ameise","ampel","amsel","ananas","angeln","apfel","arm","arzt","auge","auto","baby","bach","backen","bahn","bahnhof","balkon","ball","banane","bank","basteln","bauch","bauen","baum","becher","bein","berg","bett","biber","biene","bild","birke","birne","blatt","blau","blitz","blume","bluse","blut","blühen","boden","bohne","bonbon","boot","braun","brav","breit","bremse","brille","bringen","brot","bruder","brunnen","brötchen","brücke","buch","bunt","burg","burger","bus","butter","bäcker","bär","böse","bühne","clown","computer","cousin","dach","dachs","daumen","decke","delfin","denken","dick","dienstag","donner","dorf","dose","drachen","dschungel","dusche","dünn","echse","eckig","eiche","eier","eis","elefant","enkel","ente","erbse","erdbeere","erde","esel","essen","essig","eule","fahren","falke","familie","fangen","farbe","feder","feld","fels","fenster","ferkel","fest","feuer","film","finden","finger","fisch","flach","flasche","fliege","fliegen","flugzeug","fluss","flöte","fragen","frau","frech","frei","freitag","freund","frisch","froh","frosch","frost","frühling","fuchs","fühlen","füller","gabel","gans","garten","geben","gehen","geige","geist","gelb","gemüse","gestern","gewitter","giraffe","gitarre","glas","glatt","gras","grau","grün","gurke","gut","gürtel","haar","hafen","hahn","hai","hals","hamster","hand","handschuh","handy","hart","hase","hasen","haus","haut","hefe","heft","helfen","hell","hemd","herbst","herd","herr","herz","heute","hexen","himbeere","himmel","hirsch","hoch","hof","holen","honig","hose","huhn","hund","höhle","hören","hügel","igel","insel","jacke","jahr","joghurt","jung","junge","kabel","kaffee","kakao","kalb","kalt","kappe","karotte","karte","kartoffel","katze","kaufen","kaugummi","keks","kekse","keller","kerze","kette","kind","kino","kiosk","kirche","kirsche","kissen","kiste","kiwi","klasse","klavier","kleber","kleid","klein","klettern","klug","knie","kochen","kopf","korb","krebs","kreide","kreuzung","krokodil","krone","kröte","kuchen","kuh","kunst","kurz","käfer","käse","küche","lachen","laden","lager","lamm","lampe","land","lang","langsam","laufen","laut","leer","lehrer","leicht","leise","lenker","lernen","lesen","leuchten","licht","lieb","lied","lift","lila","limo","lineal","linse","lippe","luchs","luft","löffel","löwe","machen","malen","mama","mandel","mango","mann","mantel","mappe","marder","markt","mathe","maus","meer","mehl","meise","melone","messer","milch","minute","mittwoch","monat","mond","montag","moos","morgen","motor","mund","muschel","musik","mutig","mutter","mädchen","möhre","möwen","mücke","mütze","nachbar","nacht","nacken","nah","nase","nass","nebel","nehmen","nett","netz","neu","nilpferd","nudel","nudeln","nuss","ofen","ohr","oma","onkel","opa","orange","otter","papa","papier","paprika","park","party","pause","pfanne","pfeffer","pferd","pfirsich","pflaume","pfote","pilze","pinsel","pizza","planet","platz","pokal","pommes","post","preis","pudding","pullover","puppe","putzen","puzzle","qualle","quark","rabe","rad","radio","rahmen","rakete","ranzen","ratte","rau","rechnen","regal","regen","regnen","reh","reich","reifen","reis","reise","reiten","rennen","riechen","ring","rippe","robbe","rock","roller","rosa","rosen","rot","rufen","ruhig","rund","rutsche","rücken","saft","sagen","sahne","salat","salz","samstag","sand","sattel","sauber","sauer","schaf","schal","schaukel","scheinen","schere","scheune","schiff","schinken","schlafen","schlange","schloss","schmal","schmutzig","schnecke","schnee","schnell","schrank","schuh","schulter","schwan","schwarz","schwein","schwer","schwester","schwimmen","schön","schüler","sehen","singen","socke","sofa","sohn","sommer","sonne","sonntag","spatz","spiegel","spiel","spielen","spinne","spitz","sport","springen","stadt","stall","stark","stau","stein","stern","stiefel","stier","stift","stirn","storch","strand","strom","strumpf","stuhl","stunde","sturm","suchen","suppe","tafel","tag","tanne","tante","tanz","tanzen","tasche","tasse","tastatur","taube","taxi","team","tee","teich","teig","telefon","teller","tennis","teppich","text","tief","tier","tiere","tiger","tisch","tochter","tomate","topf","tor","torte","traube","traum","treppe","treten","trinken","trommel","träumen","tuch","tunnel","turm","turnen","tür","tüte","uhr","vase","vater","vogel","voll","vulkan","wachsen","wal","wald","wand","wandern","wange","wanne","warm","waschen","wasser","weg","weich","weinen","weit","welle","welt","werfen","wespe","wiese","wild","wind","winter","woche","wolf","wolke","wort","wurm","wurst","würfel","wüste","zahl","zahm","zahn","zaun","zebra","zeichnen","zeit","zelt","zeugnis","ziege","ziel","zirkel","zitrone","zoo","zucker","zug","zunge","zwerg","zwiebel"],"themen":{"tiere":["Tiere","🐾",["katze","hund","pferd","fisch","ziege","vogel","hase","maus","igel","adler","eule","fuchs","schwein","schaf","giraffe","elefant","krokodil","nilpferd","affe","tiger","zebra","delfin","hamster","frosch","schlange","spinne","biene","wolf","käfer","schnecke","ameise"]],"essen":["Essen","🍎",["apfel","birne","banane","kirsche","nudeln","kuchen","suppe","salat","pizza","kartoffel","tomate","gurke","butter","käse","milch","honig","kekse","pommes","joghurt","orange","zitrone","erdbeere","melone","brot"]],"schule":["Schule","🎒",["lineal","tafel","schere","kleber","ranzen","heft","buch","stift","lehrer","pause","klasse","mathe","sport","zirkel","tasche","mappe","malen","lesen","rechnen","schüler","zeugnis","füller"]],"natur":["Natur","🌳",["baum","blume","wiese","wolke","regen","sonne","sturm","stern","wald","berg","fluss","meer","sand","blatt","eiche","nebel","blitz","donner","schnee","himmel","gewitter","strand","insel","vulkan","wüste","hügel"]],"zuhause":["Zuhause","🏠",["tisch","stuhl","bett","lampe","sofa","fenster","küche","keller","regal","decke","kissen","teppich","spiegel","schrank","garten","treppe","balkon","dusche","herd","kerze","vase","ofen","wanne","boden","dach","haus"]]}};
+
+const $=(s,r)=>(r||document).querySelector(s);
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function sl(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function ss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+const SB={
+  load(g){try{const a=JSON.parse(sl('lernecke:'+g+':scores'));return Array.isArray(a)?a.filter(x=>x&&typeof x.p==='number'):[]}catch(e){return[]}},
+  add(g,name,p,info){const a=SB.load(g);const e={n:name,p:p,i:info||'',t:Date.now()};a.push(e);a.sort((x,y)=>y.p-x.p||x.t-y.t);const top=a.slice(0,10);ss('lernecke:'+g+':scores',JSON.stringify(top));return top.findIndex(x=>x.t===e.t&&x.n===e.n&&x.p===e.p)},
+  clean(n){return String(n||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').trim().slice(0,12)},
+  view(g,hi){
+    const box=el('div','sb');const list=SB.load(g);
+    if(!list.length){box.appendChild(el('div','leer','Noch keine Einträge – sei der Erste! 🏆'))}
+    list.forEach((x,i)=>{const z=el('div','z'+(i===hi?' neu':''));
+      z.appendChild(el('span','',(i+1)+'. '+x.n+(x.i?' · '+x.i:'')));z.appendChild(el('span','',x.p+' Punkte'));box.appendChild(z)});
+    box.appendChild(el('p','muted','Die Bestenliste wird nur auf diesem Gerät gespeichert.'));
+    return box;
+  }
+};
+// Endbildschirm mit Namenseingabe und Bestenliste
+function endScreen(root,o){
+  root.innerHTML='';
+  const card=el('div','card');
+  card.appendChild(el('div','big',o.emoji||'🏁'));
+  card.appendChild(el('div','score',o.p+' Punkte'));
+  (o.lines||[]).forEach(t=>card.appendChild(el('p','',t)));
+  const sbHost=el('div');
+  if(o.p>0){
+    const nb=el('div','namebox');
+    const inp=el('input');inp.type='text';inp.maxLength=12;inp.placeholder='Dein Name';inp.value=SB.clean(sl('lernecke:name'));
+    inp.setAttribute('autocomplete','off');inp.setAttribute('autocapitalize','words');inp.setAttribute('enterkeyhint','done');inp.setAttribute('aria-label','Dein Name');
+    const b=el('button','','Eintragen');b.type='button';
+    const go=()=>{
+      const n=SB.clean(inp.value)||'Spieler';ss('lernecke:name',n);
+      const idx=SB.add(o.g,n,o.p,o.info);
+      nb.remove();sbHost.innerHTML='';
+      sbHost.appendChild(el('h2','',idx>=0?'🏆 Platz '+(idx+1)+' – super!':'🏆 Bestenliste'));
+      sbHost.appendChild(SB.view(o.g,idx));
+    };
+    b.onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+    nb.appendChild(inp);nb.appendChild(b);card.appendChild(nb);
+    sbHost.appendChild(el('p','muted','Trag deinen Namen ein, dann kommst du in die Bestenliste.'));
+  }else{
+    sbHost.appendChild(el('h2','','🏆 Bestenliste'));sbHost.appendChild(SB.view(o.g,-1));
+  }
+  card.appendChild(sbHost);root.appendChild(card);
+  const again=el('button','btn acc','Nochmal spielen');again.onclick=o.again;root.appendChild(again);
+  const home=el('a','btn sec','‹ Zurück zur Lernecke');home.href='../#alle';home.style.textDecoration='none';home.style.textAlign='center';root.appendChild(home);
+  window.scrollTo(0,0);
+}
+// Knöpfe "Bestenliste" auf dem Startbildschirm
+function boardButtons(root,defs){
+  const host=el('div');const row=el('div','row');
+  defs.forEach(d=>{const b=el('button','btn sec','🏆 '+d[0]);b.onclick=()=>{host.innerHTML='';host.appendChild(el('h2','','🏆 '+d[0]));host.appendChild(SB.view(d[1],-1))};row.appendChild(b)});
+  root.appendChild(row);root.appendChild(host);
+}
+function timerBar(bar,left,total){bar.style.width=Math.max(0,left/total*100)+'%';bar.style.background=left/total<.25?'var(--bad)':'var(--accent)'}
+
+
+const app=$('#app');
+const WORDSET=new Set(DATA.all);
+const DUR=120;
+let queue=[],word='',letters=[],ans=[],score=0,solved=0,left=DUR,timer=null,lock=false,theme='',barEl,msgEl,slotsEl,ltEl;
+const sortL=s=>s.split('').sort().join('');
+function home(){
+  clearInterval(timer);app.innerHTML='';$('#info').textContent='';
+  const c=el('div','card');
+  c.appendChild(el('p','','Die Buchstaben sind durcheinander geraten! Tippe sie in der richtigen Reihenfolge an und bilde das Wort.'));
+  c.appendChild(el('p','muted','2 Minuten Zeit. Pro Wort gibt es 10 Punkte für jeden Buchstaben. Such dir ein Thema aus:'));
+  app.appendChild(c);
+  const g=el('div','thema');
+  Object.keys(DATA.themen).forEach(k=>{const t=DATA.themen[k];const b=el('button','btn acc',t[1]+' '+t[0]);b.onclick=()=>start(k);g.appendChild(b)});
+  const b=el('button','btn',' 🎲 Alles gemischt');b.onclick=()=>start('alle');g.appendChild(b);
+  app.appendChild(g);
+  boardButtons(app,[['Bestenliste','wirrwarr']]);
+}
+function start(k){
+  theme=k;const pool=k==='alle'?[].concat(...Object.values(DATA.themen).map(t=>t[2])):DATA.themen[k][2];
+  queue=shuffle([...new Set(pool)]);score=0;solved=0;left=DUR;lock=false;
+  app.innerHTML='';
+  const bar=el('div','bar');barEl=el('div');bar.appendChild(barEl);app.appendChild(bar);
+  const th=k==='alle'?'🎲 Alles gemischt':DATA.themen[k][1]+' '+DATA.themen[k][0];
+  app.appendChild(el('p','muted','Thema: '+th));
+  slotsEl=el('div','slots');app.appendChild(slotsEl);
+  msgEl=el('div','msg','');app.appendChild(msgEl);
+  ltEl=el('div','lt');app.appendChild(ltEl);
+  const row=el('div','row');
+  const bk=el('button','btn sec','⌫');bk.setAttribute('aria-label','Löschen');bk.onclick=back;
+  const mx=el('button','btn sec','🔀');mx.setAttribute('aria-label','Mischen');mx.onclick=remix;
+  const sk=el('button','btn sec','Weiter ⏭');sk.onclick=skip;
+  row.appendChild(bk);row.appendChild(mx);row.appendChild(sk);app.appendChild(row);
+  nextWord();tick();
+  const t0=Date.now();clearInterval(timer);
+  timer=setInterval(()=>{left=DUR-(Date.now()-t0)/1000;if(left<=0){left=0;tick();finish()}else tick()},250);
+}
+function tick(){timerBar(barEl,left,DUR);$('#info').textContent='⏱ '+Math.ceil(left)+' s · '+score+' Pkt'}
+function scramble(w){let a;let n=0;do{a=shuffle(w.split(''));n++}while(a.join('')===w&&n<50);return a}
+function nextWord(){
+  if(!queue.length)queue=shuffle(DATA.themen[theme==='alle'?Object.keys(DATA.themen)[0]:theme][2]);
+  word=queue.pop();letters=scramble(word).map((ch,i)=>({ch,used:false}));ans=[];lock=false;msgEl.textContent='';msgEl.className='msg';draw();
+}
+function remix(){if(lock)return;const rest=shuffle(letters.map((l,i)=>i).filter(i=>!letters[i].used));const chars=rest.map(i=>letters[i].ch);const sh=shuffle(chars);rest.forEach((i,j)=>letters[i].ch=sh[j]);draw()}
+function draw(){
+  slotsEl.innerHTML='';
+  for(let i=0;i<word.length;i++){slotsEl.appendChild(el('div','sl',ans[i]!==undefined?letters[ans[i]].ch:''))}
+  ltEl.innerHTML='';
+  letters.forEach((l,i)=>{const b=el('button','l',l.ch);b.disabled=l.used;b.onclick=()=>add(i);ltEl.appendChild(b)});
+}
+function add(i){
+  if(lock||letters[i].used||ans.length>=word.length)return;
+  letters[i].used=true;ans.push(i);draw();
+  if(ans.length===word.length)check();
+}
+function back(){if(lock||!ans.length)return;letters[ans.pop()].used=false;msgEl.textContent='';draw()}
+function check(){
+  const s=ans.map(i=>letters[i].ch).join('');
+  if(s===word||(sortL(s)===sortL(word)&&WORDSET.has(s))){
+    const p=word.length*10;score+=p;solved++;lock=true;tick();
+    msgEl.textContent='✔ '+s.toUpperCase()+' – +'+p+' Punkte';msgEl.className='msg ok';
+    setTimeout(()=>{if(left>0)nextWord()},700);
+  }else{
+    lock=true;msgEl.textContent='Fast! Das ist es noch nicht – probier es nochmal.';msgEl.className='msg bad';slotsEl.classList.add('shake');
+    setTimeout(()=>{if(left<=0)return;letters.forEach(l=>l.used=false);ans=[];lock=false;slotsEl.classList.remove('shake');draw()},800);
+  }
+}
+function skip(){if(lock)return;msgEl.textContent='Das Wort war: '+word.toUpperCase();msgEl.className='msg';lock=true;setTimeout(()=>{if(left>0)nextWord()},900)}
+function finish(){
+  clearInterval(timer);lock=true;
+  endScreen(app,{g:'wirrwarr',p:score,info:solved+' Wörter',emoji:score>=150?'🏆':score>=60?'🎉':'👍',lines:['Du hast '+solved+' Wörter richtig gebildet.'],again:home});
+  $('#info').textContent='';
+}
+home();
+
+</script>
+</body>
+</html>

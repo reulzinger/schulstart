@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#fff8ef">
+<title>Fehlerteufel – Lernecke</title>
+<style>
+:root{--bg:#fff8ef;--card:#fff;--text:#2b2a33;--muted:#8a8696;--border:#f0e6d8;--accent:#4c8bf5;--ok:#2bb673;--bad:#e85d75;--gelb:#e8b230;--grau:#9a96a6;--r:18px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:max(16px,env(safe-area-inset-top)) 14px 40px;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+.wrap{max-width:520px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;min-height:44px}
+.back{color:var(--muted);text-decoration:none;font-weight:600;padding:10px 0;display:inline-block}
+.info{color:var(--muted);font-weight:700}
+h1{font-size:1.5em;font-weight:800;margin-bottom:10px}
+h2{font-size:1.15em;margin-bottom:8px}
+.card{background:var(--card);border:2px solid var(--border);border-radius:var(--r);padding:18px 16px;margin-bottom:12px}
+p{line-height:1.45;margin-bottom:8px}
+.muted{color:var(--muted);font-size:.92em}
+.btn{display:block;width:100%;min-height:50px;margin-top:10px;padding:13px;border:0;border-radius:14px;background:var(--text);color:#fff;font:inherit;font-size:1.05em;font-weight:700;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--text);border:2px solid var(--border)}
+.btn.acc{background:var(--accent)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:10px}.row .btn{margin-top:10px}
+.bar{height:10px;background:var(--border);border-radius:99px;overflow:hidden;margin:6px 0 12px}
+.bar div{height:100%;width:100%;background:var(--accent)}
+.msg{min-height:1.5em;font-weight:700;text-align:center;margin:6px 0;line-height:1.35}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.big{font-size:3em;text-align:center;margin:4px 0}
+.score{font-size:1.6em;font-weight:800;text-align:center;margin-bottom:6px}
+.namebox{display:flex;gap:8px;margin:12px 0 4px}
+.namebox input{flex:1;min-width:0;font:inherit;font-size:1.1em;padding:12px;border:2px solid var(--border);border-radius:12px;-webkit-user-select:text;user-select:text}
+.namebox button{min-height:48px;padding:0 16px;border:0;border-radius:12px;background:var(--ok);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.sb{margin-top:10px}
+.sb .z{display:flex;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:10px;font-weight:600}
+.sb .z:nth-child(odd){background:#fdf3e4}
+.sb .z.neu{background:#dff5ea;outline:2px solid var(--ok)}
+.sb .z span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb .leer{color:var(--muted);padding:8px 10px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hidden{display:none}
+
+.q{font-size:1.25em;font-weight:700;line-height:1.4;margin-bottom:14px;text-align:center}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;font-size:1.35em;font-weight:700;padding:16px;border-radius:14px;border:2px solid var(--border);background:#fff;color:var(--text);cursor:pointer;min-height:56px}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opt.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.fb{margin-top:12px;line-height:1.45}
+.fb b{display:block;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../#alle">‹ Lernecke</a><span class="info" id="info"></span></div>
+  <h1>😈 Fehlerteufel</h1>
+  <div id="app"></div>
+</div>
+<script>
+const DATA={"paare":[["Mutter","Muter","Nach einem kurzen Vokal steht oft ein doppelter Konsonant: Mu-tter."],["kommen","komen","Kurzer Vokal, danach zwei gleiche Konsonanten: kom-men."],["Sonne","Sone","Kurzer Vokal: Son-ne mit doppeltem n."],["Schiff","Schif","Kurzer Vokal und Auslaut f: Schiff mit zwei f."],["Himmel","Himel","Kurzer Vokal: Him-mel mit zwei m."],["Teller","Teler","Kurzer Vokal: Tel-ler mit zwei l."],["Pfeffer","Pfefer","Kurzer Vokal: Pfef-fer mit zwei f."],["Wasser","Waßer","Nach einem kurzen Vokal schreibt man ss, nicht ß."],["Fluss","Fluß","Nach kurzem Vokal schreibt man ss: der Fluss."],["Schloss","Schloß","Nach kurzem Vokal schreibt man ss: das Schloss."],["Kuss","Kuß","Nach kurzem Vokal schreibt man ss: der Kuss."],["Nuss","Nuß","Nach kurzem Vokal schreibt man ss: die Nuss."],["müssen","müßen","Kurzer Vokal: müssen mit ss."],["Straße","Strasse","Nach langem Vokal schreibt man ß: Straße (Strā-ße)."],["Fuß","Fuss","Nach langem Vokal schreibt man ß: der Fuß."],["groß","gross","Nach langem Vokal schreibt man ß: groß."],["heiß","heis","Nach langem Vokal schreibt man ß: heiß."],["Spaß","Spass","Nach langem Vokal schreibt man ß: der Spaß."],["Gruß","Gruss","Nach langem Vokal schreibt man ß: der Gruß."],["Biene","Bine","Langes i schreibt man meistens als ie: Bie-ne."],["Spiegel","Spigel","Langes i schreibt man meistens als ie: Spie-gel."],["Tier","Tir","Langes i schreibt man meistens als ie: das Tier."],["Wiese","Wise","Langes i schreibt man meistens als ie: Wie-se."],["fliegen","fligen","Langes i schreibt man meistens als ie: flie-gen."],["Ziege","Zige","Langes i schreibt man meistens als ie: Zie-ge."],["Zahn","Zan","Manchmal ist nach dem langen Vokal ein Dehnungs-h: Zahn."],["fahren","faren","Dehnungs-h: fahren – denk an „er fährt“."],["Uhr","Ur","Dehnungs-h: die Uhr."],["Stuhl","Stul","Dehnungs-h: der Stuhl."],["Bohne","Bone","Dehnungs-h: die Bohne."],["wohnen","wonen","Dehnungs-h: wohnen."],["Sahne","Sane","Dehnungs-h: die Sahne."],["Käse","Kese","Das Wort „Käse“ schreibt man mit ä."],["Mädchen","Medchen","Von „Magd/Maid“ kommt Mädchen mit ä."],["Bär","Ber","Der Bär schreibt sich mit ä (Mehrzahl: Bären)."],["Äpfel","Epfel","Von „Apfel“ kommt Äpfel mit Ä."],["Häuser","Heuser","Von „Haus“ kommt Häuser mit äu."],["Bäume","Beume","Von „Baum“ kommt Bäume mit äu."],["Mäuse","Meuse","Von „Maus“ kommt Mäuse mit äu."],["Träume","Treume","Von „Traum“ kommt Träume mit äu."],["läuft","leuft","Von „laufen“ kommt „er läuft“ mit äu."],["Katze","Kaze","Nach kurzem Vokal schreibt man tz: Kat-ze."],["Platz","Plaz","Nach kurzem Vokal schreibt man tz: der Platz."],["Mütze","Müze","Nach kurzem Vokal schreibt man tz: Müt-ze."],["Glück","Glük","Nach kurzem Vokal schreibt man ck: das Glück."],["Stück","Stük","Nach kurzem Vokal schreibt man ck: das Stück."],["Zucker","Zuker","Nach kurzem Vokal schreibt man ck: Zu-cker."],["Jacke","Jake","Nach kurzem Vokal schreibt man ck: Ja-cke."],["Brücke","Brüke","Nach kurzem Vokal schreibt man ck: Brü-cke."],["Vogel","Fogel","Das Wort „Vogel“ schreibt man mit V."],["Vater","Fater","Das Wort „Vater“ schreibt man mit V."],["Fuchs","Fux","Das Wort „Fuchs“ schreibt man mit chs."],["wachsen","waxen","Das Wort „wachsen“ schreibt man mit chs."],["Hexe","Hekse","Das Wort „Hexe“ schreibt man mit x."],["Quelle","Kwelle","Das Wort „Quelle“ schreibt man mit qu."],["bequem","bekwem","Das Wort „bequem“ schreibt man mit qu."],["Hund","Hunt","Verlängere das Wort: die Hunde – also Hund mit d."],["Kind","Kint","Verlängere das Wort: die Kinder – also Kind mit d."],["Berg","Berk","Verlängere das Wort: die Berge – also Berg mit g."],["Tag","Tak","Verlängere das Wort: die Tage – also Tag mit g."],["Dieb","Diep","Verlängere das Wort: die Diebe – also Dieb mit b."],["Korb","Korp","Verlängere das Wort: die Körbe – also Korb mit b."],["Wald","Walt","Verlängere das Wort: die Wälder – also Wald mit d."],["Hand","Hant","Verlängere das Wort: die Hände – also Hand mit d."],["Stadt","Stat","Das Wort „Stadt“ schreibt man mit dt (denk an die Mehrzahl: die Städte)."],["Ball","Bal","Kurzer Vokal und Auslaut l: Ball mit zwei l."],["Pfanne","Pfane","Kurzer Vokal: Pfan-ne mit zwei n."],["Löffel","Löfel","Kurzer Vokal: Löf-fel mit zwei f."],["Mühle","Müle","Dehnungs-h: die Mühle."],["Schuh","Schu","Dehnungs-h: der Schuh."],["Zeit","Zeid","Verlängere: die Zeiten – also Zeit mit t."],["Meer","Mer","Langer Vokal als Doppelvokal: das Meer mit ee."],["Moos","Mos","Langer Vokal als Doppelvokal: das Moos mit oo."],["Zoo","Zo","Das Wort „Zoo“ schreibt man mit zwei o."]],"saetze":[["Ich glaube, ___ es regnet.","dass","das","„dass“ ist ein Bindewort. Man kann nicht „dieses“ oder „welches“ einsetzen."],["Ich weiß, ___ du recht hast.","dass","das","Nach „ich weiß“ folgt das Bindewort „dass“."],["Anna sagt, ___ sie müde ist.","dass","das","Nach „sagt“ folgt das Bindewort „dass“."],["Ich hoffe, ___ morgen die Sonne scheint.","dass","das","Nach „ich hoffe“ folgt das Bindewort „dass“."],["Wo ist ___ Fahrrad?","das","dass","Hier kannst du „dieses“ einsetzen: dieses Fahrrad – also „das“."],["Das Buch, ___ ich lese, ist spannend.","das","dass","Du kannst „welches“ einsetzen: das Buch, welches ich lese – also „das“."],["Ich lese ein Buch. ___ Buch ist spannend.","Das","Dass","Du kannst „dieses“ einsetzen: Dieses Buch – also „Das“."],["Ich freue mich, ___ du da bist.","dass","das","Nach „ich freue mich“ folgt das Bindewort „dass“."],["Wir gehen in die ___.","Schule","schule","„Schule“ ist ein Nomen, Nomen schreibt man groß."],["Das ___ macht Spaß.","Laufen","laufen","Wenn man ein Verb mit „das“ benutzt, wird es zum Nomen und groß geschrieben."],["Ich esse gern ___.","Eis","eis","„Eis“ ist ein Nomen, man schreibt es groß."],["Der kleine ___ spielt im Garten.","Hund","hund","„Hund“ ist ein Nomen, man schreibt es groß."],["Wir ___ im Garten.","spielen","Spielen","„spielen“ ist hier ein Verb, Verben schreibt man klein."],["Die Katze ist ___.","müde","Müde","„müde“ ist ein Adjektiv, Adjektive schreibt man klein."],["Im ___ ist es kalt.","Winter","winter","„Winter“ ist ein Nomen, man schreibt es groß."],["Heute ist ___.","Montag","montag","Wochentage sind Nomen und werden großgeschrieben."]]};
+
+const $=(s,r)=>(r||document).querySelector(s);
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function sl(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function ss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+const SB={
+  load(g){try{const a=JSON.parse(sl('lernecke:'+g+':scores'));return Array.isArray(a)?a.filter(x=>x&&typeof x.p==='number'):[]}catch(e){return[]}},
+  add(g,name,p,info){const a=SB.load(g);const e={n:name,p:p,i:info||'',t:Date.now()};a.push(e);a.sort((x,y)=>y.p-x.p||x.t-y.t);const top=a.slice(0,10);ss('lernecke:'+g+':scores',JSON.stringify(top));return top.findIndex(x=>x.t===e.t&&x.n===e.n&&x.p===e.p)},
+  clean(n){return String(n||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').trim().slice(0,12)},
+  view(g,hi){
+    const box=el('div','sb');const list=SB.load(g);
+    if(!list.length){box.appendChild(el('div','leer','Noch keine Einträge – sei der Erste! 🏆'))}
+    list.forEach((x,i)=>{const z=el('div','z'+(i===hi?' neu':''));
+      z.appendChild(el('span','',(i+1)+'. '+x.n+(x.i?' · '+x.i:'')));z.appendChild(el('span','',x.p+' Punkte'));box.appendChild(z)});
+    box.appendChild(el('p','muted','Die Bestenliste wird nur auf diesem Gerät gespeichert.'));
+    return box;
+  }
+};
+// Endbildschirm mit Namenseingabe und Bestenliste
+function endScreen(root,o){
+  root.innerHTML='';
+  const card=el('div','card');
+  card.appendChild(el('div','big',o.emoji||'🏁'));
+  card.appendChild(el('div','score',o.p+' Punkte'));
+  (o.lines||[]).forEach(t=>card.appendChild(el('p','',t)));
+  const sbHost=el('div');
+  if(o.p>0){
+    const nb=el('div','namebox');
+    const inp=el('input');inp.type='text';inp.maxLength=12;inp.placeholder='Dein Name';inp.value=SB.clean(sl('lernecke:name'));
+    inp.setAttribute('autocomplete','off');inp.setAttribute('autocapitalize','words');inp.setAttribute('enterkeyhint','done');inp.setAttribute('aria-label','Dein Name');
+    const b=el('button','','Eintragen');b.type='button';
+    const go=()=>{
+      const n=SB.clean(inp.value)||'Spieler';ss('lernecke:name',n);
+      const idx=SB.add(o.g,n,o.p,o.info);
+      nb.remove();sbHost.innerHTML='';
+      sbHost.appendChild(el('h2','',idx>=0?'🏆 Platz '+(idx+1)+' – super!':'🏆 Bestenliste'));
+      sbHost.appendChild(SB.view(o.g,idx));
+    };
+    b.onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+    nb.appendChild(inp);nb.appendChild(b);card.appendChild(nb);
+    sbHost.appendChild(el('p','muted','Trag deinen Namen ein, dann kommst du in die Bestenliste.'));
+  }else{
+    sbHost.appendChild(el('h2','','🏆 Bestenliste'));sbHost.appendChild(SB.view(o.g,-1));
+  }
+  card.appendChild(sbHost);root.appendChild(card);
+  const again=el('button','btn acc','Nochmal spielen');again.onclick=o.again;root.appendChild(again);
+  const home=el('a','btn sec','‹ Zurück zur Lernecke');home.href='../#alle';home.style.textDecoration='none';home.style.textAlign='center';root.appendChild(home);
+  window.scrollTo(0,0);
+}
+// Knöpfe "Bestenliste" auf dem Startbildschirm
+function boardButtons(root,defs){
+  const host=el('div');const row=el('div','row');
+  defs.forEach(d=>{const b=el('button','btn sec','🏆 '+d[0]);b.onclick=()=>{host.innerHTML='';host.appendChild(el('h2','','🏆 '+d[0]));host.appendChild(SB.view(d[1],-1))};row.appendChild(b)});
+  root.appendChild(row);root.appendChild(host);
+}
+function timerBar(bar,left,total){bar.style.width=Math.max(0,left/total*100)+'%';bar.style.background=left/total<.25?'var(--bad)':'var(--accent)'}
+
+
+const app=$('#app');
+const ROUND=10;
+let items=[],i=0,score=0,streak=0,right=0,missed=[],answered=false;
+function home(){
+  app.innerHTML='';$('#info').textContent='';
+  const c=el('div','card');
+  c.appendChild(el('p','','Der Fehlerteufel hat sich versteckt! Welche Schreibweise ist richtig?'));
+  c.appendChild(el('p','muted','10 Aufgaben. Für jede richtige Antwort gibt es 10 Punkte. Ab 3 richtigen Antworten hintereinander gibt es 5 Bonuspunkte 🔥. Bei jeder Antwort bekommst du die Regel erklärt.'));
+  app.appendChild(c);
+  const b=el('button','btn acc','Los geht’s!');b.onclick=start;app.appendChild(b);
+  boardButtons(app,[['Bestenliste','fehlerteufel']]);
+}
+function start(){
+  const ps=DATA.paare.map(p=>({t:'p',a:p[0],b:p[1],why:p[2]}));
+  const ss=DATA.saetze.map(p=>({t:'s',txt:p[0],a:p[1],b:p[2],why:p[3]}));
+  items=shuffle(shuffle(ps).slice(0,7).concat(shuffle(ss).slice(0,3)));
+  items=shuffle(items);i=0;score=0;streak=0;right=0;missed=[];show();
+}
+function show(){
+  answered=false;app.innerHTML='';
+  $('#info').textContent=(i+1)+'/'+ROUND+' · '+score+' Pkt'+(streak>=3?' 🔥':'');
+  const it=items[i];
+  const bar=el('div','bar');const f=el('div');f.style.width=(i/ROUND*100)+'%';bar.appendChild(el('div'));bar.firstChild.style.width=(i/ROUND*100)+'%';app.appendChild(bar);
+  const c=el('div','card');
+  c.appendChild(el('div','q',it.t==='p'?'Welche Schreibweise ist richtig?':it.txt));
+  const o=el('div','opts');
+  shuffle([it.a,it.b]).forEach(w=>{
+    const b=el('button','opt',w);b.onclick=()=>answer(b,w,o);o.appendChild(b)});
+  c.appendChild(o);
+  const fb=el('div','fb');fb.id='fb';c.appendChild(fb);
+  app.appendChild(c);
+}
+function answer(btn,w,o){
+  if(answered)return;answered=true;
+  const it=items[i];const ok=w===it.a;
+  [...o.children].forEach(b=>{b.disabled=true;if(b.textContent===it.a)b.classList.add('ok')});
+  const fb=$('#fb');
+  if(ok){
+    right++;streak++;let p=10;if(streak>=3)p+=5;score+=p;
+    fb.appendChild(el('b','','✔ Richtig! +'+p+' Punkte'+(streak>=3?' 🔥':'')));
+  }else{
+    btn.classList.add('bad');streak=0;missed.push(it);
+    fb.appendChild(el('b','','✘ Nicht ganz – richtig ist: '+it.a));
+  }
+  fb.appendChild(el('span','',it.why));
+  $('#info').textContent=(i+1)+'/'+ROUND+' · '+score+' Pkt'+(streak>=3?' 🔥':'');
+  const nx=el('button','btn acc',i<ROUND-1?'Weiter':'Ergebnis ansehen');nx.onclick=()=>{if(i<ROUND-1){i++;show()}else finish()};
+  fb.appendChild(nx);
+}
+function finish(){
+  const lines=[right+' von '+ROUND+' richtig.'];
+  endScreen(app,{g:'fehlerteufel',p:score,info:right+'/'+ROUND+' richtig',emoji:right===ROUND?'🏆':right>=7?'🎉':'👍',lines,again:start});
+  $('#info').textContent='';
+  if(missed.length){
+    const c=el('div','card');c.appendChild(el('h2','','Das üben wir nochmal:'));
+    missed.forEach(m=>{c.appendChild(el('p','','• '+(m.t==='s'?m.txt.replace('___','['+m.a+']'):m.a)+' – '+m.why))});
+    app.insertBefore(c,app.children[1]);
+  }
+}
+home();
+
+</script>
+</body>
+</html>

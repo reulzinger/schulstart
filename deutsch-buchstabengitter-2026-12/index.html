@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#fff8ef">
+<title>Buchstabengitter – Lernecke</title>
+<style>
+:root{--bg:#fff8ef;--card:#fff;--text:#2b2a33;--muted:#8a8696;--border:#f0e6d8;--accent:#4c8bf5;--ok:#2bb673;--bad:#e85d75;--gelb:#e8b230;--grau:#9a96a6;--r:18px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:max(16px,env(safe-area-inset-top)) 14px 40px;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+.wrap{max-width:520px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;min-height:44px}
+.back{color:var(--muted);text-decoration:none;font-weight:600;padding:10px 0;display:inline-block}
+.info{color:var(--muted);font-weight:700}
+h1{font-size:1.5em;font-weight:800;margin-bottom:10px}
+h2{font-size:1.15em;margin-bottom:8px}
+.card{background:var(--card);border:2px solid var(--border);border-radius:var(--r);padding:18px 16px;margin-bottom:12px}
+p{line-height:1.45;margin-bottom:8px}
+.muted{color:var(--muted);font-size:.92em}
+.btn{display:block;width:100%;min-height:50px;margin-top:10px;padding:13px;border:0;border-radius:14px;background:var(--text);color:#fff;font:inherit;font-size:1.05em;font-weight:700;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--text);border:2px solid var(--border)}
+.btn.acc{background:var(--accent)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:10px}.row .btn{margin-top:10px}
+.bar{height:10px;background:var(--border);border-radius:99px;overflow:hidden;margin:6px 0 12px}
+.bar div{height:100%;width:100%;background:var(--accent)}
+.msg{min-height:1.5em;font-weight:700;text-align:center;margin:6px 0;line-height:1.35}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.big{font-size:3em;text-align:center;margin:4px 0}
+.score{font-size:1.6em;font-weight:800;text-align:center;margin-bottom:6px}
+.namebox{display:flex;gap:8px;margin:12px 0 4px}
+.namebox input{flex:1;min-width:0;font:inherit;font-size:1.1em;padding:12px;border:2px solid var(--border);border-radius:12px;-webkit-user-select:text;user-select:text}
+.namebox button{min-height:48px;padding:0 16px;border:0;border-radius:12px;background:var(--ok);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.sb{margin-top:10px}
+.sb .z{display:flex;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:10px;font-weight:600}
+.sb .z:nth-child(odd){background:#fdf3e4}
+.sb .z.neu{background:#dff5ea;outline:2px solid var(--ok)}
+.sb .z span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb .leer{color:var(--muted);padding:8px 10px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hidden{display:none}
+
+.gr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.t{aspect-ratio:1;min-height:64px;border:2px solid var(--border);border-radius:14px;background:#fff;font:inherit;font-size:1.9em;font-weight:800;text-transform:uppercase;color:var(--text);cursor:pointer;padding:0}
+.t.s{background:var(--accent);border-color:var(--accent);color:#fff}
+.t.l{background:#2a5fc4;border-color:#2a5fc4;color:#fff}
+.cw{font-size:1.9em;font-weight:800;text-align:center;min-height:1.4em;letter-spacing:.06em;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:#dff5ea;border-radius:99px;padding:6px 12px;font-weight:700;font-size:.95em;text-transform:uppercase}
+.chip.m{background:#fde3e8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../#alle">‹ Lernecke</a><span class="info" id="info"></span></div>
+  <h1>🔤 Buchstabengitter</h1>
+  <div id="app"></div>
+</div>
+<script>
+const DATA={"words":["abend","adler","affe","ameise","ampel","amsel","ananas","angeln","apfel","arm","arzt","auge","auto","baby","bach","backen","bahn","bahnhof","balkon","ball","banane","bank","basteln","bauch","bauen","baum","becher","bein","berg","bett","biber","biene","bild","birke","birne","blatt","blau","blitz","blume","bluse","blut","blühen","boden","bohne","bonbon","boot","braun","brav","breit","bremse","brille","bringen","brot","bruder","brunnen","brötchen","brücke","buch","bunt","burg","burger","bus","butter","bäcker","bär","böse","bühne","clown","computer","cousin","dach","dachs","daumen","decke","delfin","denken","dick","dienstag","donner","dorf","dose","drachen","dschungel","dusche","dünn","echse","eckig","eiche","eier","eis","elefant","enkel","ente","erbse","erdbeere","erde","esel","essen","essig","eule","fahren","falke","familie","fangen","farbe","feder","feld","fels","fenster","ferkel","fest","feuer","film","finden","finger","fisch","flach","flasche","fliege","fliegen","flugzeug","fluss","flöte","fragen","frau","frech","frei","freitag","freund","frisch","froh","frosch","frost","frühling","fuchs","fühlen","füller","gabel","gans","garten","geben","gehen","geige","geist","gelb","gemüse","gestern","gewitter","giraffe","gitarre","glas","glatt","gras","grau","grün","gurke","gut","gürtel","haar","hafen","hahn","hai","hals","hamster","hand","handschuh","handy","hart","hase","hasen","haus","haut","hefe","heft","helfen","hell","hemd","herbst","herd","herr","herz","heute","hexen","himbeere","himmel","hirsch","hoch","hof","holen","honig","hose","huhn","hund","höhle","hören","hügel","igel","insel","jacke","jahr","joghurt","jung","junge","kabel","kaffee","kakao","kalb","kalt","kappe","karotte","karte","kartoffel","katze","kaufen","kaugummi","keks","kekse","keller","kerze","kette","kind","kino","kiosk","kirche","kirsche","kissen","kiste","kiwi","klasse","klavier","kleber","kleid","klein","klettern","klug","knie","kochen","kopf","korb","krebs","kreide","kreuzung","krokodil","krone","kröte","kuchen","kuh","kunst","kurz","käfer","käse","küche","lachen","laden","lager","lamm","lampe","land","lang","langsam","laufen","laut","leer","lehrer","leicht","leise","lenker","lernen","lesen","leuchten","licht","lieb","lied","lift","lila","limo","lineal","linse","lippe","luchs","luft","löffel","löwe","machen","malen","mama","mandel","mango","mann","mantel","mappe","marder","markt","mathe","maus","meer","mehl","meise","melone","messer","milch","minute","mittwoch","monat","mond","montag","moos","morgen","motor","mund","muschel","musik","mutig","mutter","mädchen","möhre","möwen","mücke","mütze","nachbar","nacht","nacken","nah","nase","nass","nebel","nehmen","nett","netz","neu","nilpferd","nudel","nudeln","nuss","ofen","ohr","oma","onkel","opa","orange","otter","papa","papier","paprika","park","party","pause","pfanne","pfeffer","pferd","pfirsich","pflaume","pfote","pilze","pinsel","pizza","planet","platz","pokal","pommes","post","preis","pudding","pullover","puppe","putzen","puzzle","qualle","quark","rabe","rad","radio","rahmen","rakete","ranzen","ratte","rau","rechnen","regal","regen","regnen","reh","reich","reifen","reis","reise","reiten","rennen","riechen","ring","rippe","robbe","rock","roller","rosa","rosen","rot","rufen","ruhig","rund","rutsche","rücken","saft","sagen","sahne","salat","salz","samstag","sand","sattel","sauber","sauer","schaf","schal","schaukel","scheinen","schere","scheune","schiff","schinken","schlafen","schlange","schloss","schmal","schmutzig","schnecke","schnee","schnell","schrank","schuh","schulter","schwan","schwarz","schwein","schwer","schwester","schwimmen","schön","schüler","sehen","singen","socke","sofa","sohn","sommer","sonne","sonntag","spatz","spiegel","spiel","spielen","spinne","spitz","sport","springen","stadt","stall","stark","stau","stein","stern","stiefel","stier","stift","stirn","storch","strand","strom","strumpf","stuhl","stunde","sturm","suchen","suppe","tafel","tag","tanne","tante","tanz","tanzen","tasche","tasse","tastatur","taube","taxi","team","tee","teich","teig","telefon","teller","tennis","teppich","text","tief","tier","tiere","tiger","tisch","tochter","tomate","topf","tor","torte","traube","traum","treppe","treten","trinken","trommel","träumen","tuch","tunnel","turm","turnen","tür","tüte","uhr","vase","vater","vogel","voll","vulkan","wachsen","wal","wald","wand","wandern","wange","wanne","warm","waschen","wasser","weg","weich","weinen","weit","welle","welt","werfen","wespe","wiese","wild","wind","winter","woche","wolf","wolke","wort","wurm","wurst","würfel","wüste","zahl","zahm","zahn","zaun","zebra","zeichnen","zeit","zelt","zeugnis","ziege","ziel","zirkel","zitrone","zoo","zucker","zug","zunge","zwerg","zwiebel"]};
+
+const $=(s,r)=>(r||document).querySelector(s);
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function sl(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function ss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+const SB={
+  load(g){try{const a=JSON.parse(sl('lernecke:'+g+':scores'));return Array.isArray(a)?a.filter(x=>x&&typeof x.p==='number'):[]}catch(e){return[]}},
+  add(g,name,p,info){const a=SB.load(g);const e={n:name,p:p,i:info||'',t:Date.now()};a.push(e);a.sort((x,y)=>y.p-x.p||x.t-y.t);const top=a.slice(0,10);ss('lernecke:'+g+':scores',JSON.stringify(top));return top.findIndex(x=>x.t===e.t&&x.n===e.n&&x.p===e.p)},
+  clean(n){return String(n||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').trim().slice(0,12)},
+  view(g,hi){
+    const box=el('div','sb');const list=SB.load(g);
+    if(!list.length){box.appendChild(el('div','leer','Noch keine Einträge – sei der Erste! 🏆'))}
+    list.forEach((x,i)=>{const z=el('div','z'+(i===hi?' neu':''));
+      z.appendChild(el('span','',(i+1)+'. '+x.n+(x.i?' · '+x.i:'')));z.appendChild(el('span','',x.p+' Punkte'));box.appendChild(z)});
+    box.appendChild(el('p','muted','Die Bestenliste wird nur auf diesem Gerät gespeichert.'));
+    return box;
+  }
+};
+// Endbildschirm mit Namenseingabe und Bestenliste
+function endScreen(root,o){
+  root.innerHTML='';
+  const card=el('div','card');
+  card.appendChild(el('div','big',o.emoji||'🏁'));
+  card.appendChild(el('div','score',o.p+' Punkte'));
+  (o.lines||[]).forEach(t=>card.appendChild(el('p','',t)));
+  const sbHost=el('div');
+  if(o.p>0){
+    const nb=el('div','namebox');
+    const inp=el('input');inp.type='text';inp.maxLength=12;inp.placeholder='Dein Name';inp.value=SB.clean(sl('lernecke:name'));
+    inp.setAttribute('autocomplete','off');inp.setAttribute('autocapitalize','words');inp.setAttribute('enterkeyhint','done');inp.setAttribute('aria-label','Dein Name');
+    const b=el('button','','Eintragen');b.type='button';
+    const go=()=>{
+      const n=SB.clean(inp.value)||'Spieler';ss('lernecke:name',n);
+      const idx=SB.add(o.g,n,o.p,o.info);
+      nb.remove();sbHost.innerHTML='';
+      sbHost.appendChild(el('h2','',idx>=0?'🏆 Platz '+(idx+1)+' – super!':'🏆 Bestenliste'));
+      sbHost.appendChild(SB.view(o.g,idx));
+    };
+    b.onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+    nb.appendChild(inp);nb.appendChild(b);card.appendChild(nb);
+    sbHost.appendChild(el('p','muted','Trag deinen Namen ein, dann kommst du in die Bestenliste.'));
+  }else{
+    sbHost.appendChild(el('h2','','🏆 Bestenliste'));sbHost.appendChild(SB.view(o.g,-1));
+  }
+  card.appendChild(sbHost);root.appendChild(card);
+  const again=el('button','btn acc','Nochmal spielen');again.onclick=o.again;root.appendChild(again);
+  const home=el('a','btn sec','‹ Zurück zur Lernecke');home.href='../#alle';home.style.textDecoration='none';home.style.textAlign='center';root.appendChild(home);
+  window.scrollTo(0,0);
+}
+// Knöpfe "Bestenliste" auf dem Startbildschirm
+function boardButtons(root,defs){
+  const host=el('div');const row=el('div','row');
+  defs.forEach(d=>{const b=el('button','btn sec','🏆 '+d[0]);b.onclick=()=>{host.innerHTML='';host.appendChild(el('h2','','🏆 '+d[0]));host.appendChild(SB.view(d[1],-1))};row.appendChild(b)});
+  root.appendChild(row);root.appendChild(host);
+}
+function timerBar(bar,left,total){bar.style.width=Math.max(0,left/total*100)+'%';bar.style.background=left/total<.25?'var(--bad)':'var(--accent)'}
+
+
+const app=$('#app');
+const WORDS=new Set(DATA.words),PREF=new Set();
+DATA.words.forEach(w=>{for(let i=1;i<=w.length;i++)PREF.add(w.slice(0,i))});
+const LONG=DATA.words.filter(w=>w.length>=4&&w.length<=7);
+const FILL='eeeeeeennnnnniiiirrrrssssttttaaadddhhhllllggoommbbwwffkkuuücöäpzv';
+const DUR=120;
+let grid=[],possible=[],path=[],found=[],score=0,left=DUR,timer=null,tiles=[],msgEl,curEl,barEl,foundEl,scoreEl;
+function nb(i){const r=i>>2,c=i&3,o=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const rr=r+dr,cc=c+dc;if(rr>=0&&rr<4&&cc>=0&&cc<4)o.push(rr*4+cc)}return o}
+function place(g,w){
+  const starts=shuffle([...Array(16).keys()]);
+  function dfs(c,i,used,p){
+    if(g[c]!==''&&g[c]!==w[i])return null;
+    used=used.concat(c);p=p.concat(c);
+    if(i===w.length-1)return p;
+    for(const n of shuffle(nb(c))){if(used.includes(n))continue;const r=dfs(n,i+1,used,p);if(r)return r}
+    return null;
+  }
+  for(const s of starts){const p=dfs(s,0,[],[]);if(p){p.forEach((c,i)=>g[c]=w[i]);return true}}
+  return false;
+}
+function solve(g){
+  const out=new Set();
+  function dfs(c,s,used){
+    s+=g[c];if(!PREF.has(s))return;
+    if(s.length>=3&&WORDS.has(s))out.add(s);
+    used|=1<<c;
+    for(const n of nb(c))if(!(used&(1<<n)))dfs(n,s,used);
+  }
+  for(let i=0;i<16;i++)dfs(i,'',0);
+  return [...out];
+}
+function makeGrid(){
+  let best=null;
+  for(let t=0;t<400;t++){
+    const g=Array(16).fill('');let ok=true;
+    for(const w of shuffle(LONG).slice(0,3)){if(!place(g,w)){ok=false;break}}
+    if(!ok)continue;
+    for(let i=0;i<16;i++)if(g[i]==='')g[i]=FILL[Math.floor(Math.random()*FILL.length)];
+    const p=solve(g);
+    if(!best||p.length>best.p.length)best={g,p};
+    if(p.length>=12)return best;
+  }
+  return best;
+}
+function pts(n){return n<=4?1:n===5?2:n===6?3:n===7?5:11}
+function home(){
+  clearInterval(timer);app.innerHTML='';$('#info').textContent='';
+  const c=el('div','card');
+  c.appendChild(el('p','','Finde in 2 Minuten so viele Wörter wie möglich!'));
+  c.appendChild(el('p','muted','Tippe die Buchstaben nacheinander an. Der nächste Buchstabe muss direkt daneben liegen – auch schräg. Jeder Buchstabe darf pro Wort nur einmal benutzt werden.'));
+  c.appendChild(el('p','muted','Punkte: 3–4 Buchstaben = 1, 5 = 2, 6 = 3, 7 = 5, ab 8 = 11.'));
+  c.appendChild(el('p','muted','Ä, Ö und Ü sind eigene Buchstaben. Meine Wortliste ist begrenzt – manche echten Wörter kenne ich noch nicht. Dafür gibt es keinen Punktabzug.'));
+  app.appendChild(c);
+  const b=el('button','btn acc','Los geht’s!');b.onclick=start;app.appendChild(b);
+  boardButtons(app,[['Bestenliste','buchstabengitter']]);
+}
+function start(){
+  const r=makeGrid();grid=r.g;possible=r.p;path=[];found=[];score=0;left=DUR;
+  app.innerHTML='';
+  const bar=el('div','bar');barEl=el('div');bar.appendChild(barEl);app.appendChild(bar);
+  curEl=el('div','cw',' ');app.appendChild(curEl);
+  msgEl=el('div','msg','');app.appendChild(msgEl);
+  const gr=el('div','gr');tiles=[];
+  grid.forEach((ch,i)=>{const t=el('button','t',ch);t.onclick=()=>tap(i);tiles.push(t);gr.appendChild(t)});
+  app.appendChild(gr);
+  const row=el('div','row');
+  const ok=el('button','btn acc','✔ Prüfen');ok.onclick=submit;
+  const cl=el('button','btn sec','✖ Löschen');cl.onclick=()=>{path=[];refresh();say('')};
+  row.appendChild(cl);row.appendChild(ok);app.appendChild(row);
+  foundEl=el('div','chips');app.appendChild(foundEl);
+  refresh();tick();
+  const t0=Date.now();clearInterval(timer);
+  timer=setInterval(()=>{left=DUR-(Date.now()-t0)/1000;if(left<=0){left=0;tick();finish()}else tick()},250);
+}
+function tick(){timerBar(barEl,left,DUR);$('#info').textContent='⏱ '+Math.ceil(left)+' s · '+score+' Pkt'}
+function say(t,cls){msgEl.textContent=t;msgEl.className='msg '+(cls||'')}
+function refresh(){
+  tiles.forEach((t,i)=>{t.className='t'+(path.includes(i)?(path[path.length-1]===i?' l':' s'):'')});
+  curEl.textContent=path.length?path.map(i=>grid[i]).join(''):' ';
+}
+function tap(i){
+  if(left<=0)return;
+  const last=path[path.length-1];
+  if(last===i){path.pop()}
+  else if(path.includes(i)){say('Den Buchstaben hast du schon benutzt.','bad');return}
+  else if(last!==undefined&&!nb(last).includes(i)){say('Der Buchstabe muss direkt neben dem letzten liegen.','bad');return}
+  else path.push(i);
+  say('');refresh();
+}
+function submit(){
+  if(left<=0)return;
+  const w=path.map(i=>grid[i]).join('');
+  if(w.length<3){say('Mindestens 3 Buchstaben!','bad');return}
+  if(found.includes(w)){say('Das hast du schon gefunden.','bad');path=[];refresh();return}
+  if(!WORDS.has(w)){say('„'+w.toUpperCase()+'“ kenne ich nicht – meine Liste ist begrenzt. Probier ein anderes!','bad');path=[];refresh();return}
+  found.push(w);const p=pts(w.length);score+=p;
+  say('✔ '+w.toUpperCase()+' – +'+p+' Punkt'+(p>1?'e':''),'ok');
+  const c=el('span','chip',w);foundEl.insertBefore(c,foundEl.firstChild);
+  path=[];refresh();tick();
+}
+function finish(){
+  clearInterval(timer);
+  const missed=possible.filter(w=>!found.includes(w)).sort((a,b)=>b.length-a.length);
+  endScreen(app,{g:'buchstabengitter',p:score,info:found.length+' Wörter',emoji:score>=25?'🏆':score>=12?'🎉':'👍',
+    lines:['Du hast '+found.length+' von '+possible.length+' Wörtern gefunden, die ich kenne.'],again:start});
+  $('#info').textContent='';
+  if(missed.length){
+    const c=el('div','card');c.appendChild(el('h2','','Das hättest du auch finden können:'));
+    const ch=el('div','chips');missed.slice(0,24).forEach(w=>ch.appendChild(el('span','chip m',w)));c.appendChild(ch);
+    app.insertBefore(c,app.children[1]);
+  }
+}
+home();
+
+</script>
+</body>
+</html>

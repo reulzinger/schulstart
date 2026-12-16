@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#fff8ef">
+<title>Wortraten – Lernecke</title>
+<style>
+:root{--bg:#fff8ef;--card:#fff;--text:#2b2a33;--muted:#8a8696;--border:#f0e6d8;--accent:#4c8bf5;--ok:#2bb673;--bad:#e85d75;--gelb:#e8b230;--grau:#9a96a6;--r:18px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:max(16px,env(safe-area-inset-top)) 14px 40px;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+.wrap{max-width:520px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;min-height:44px}
+.back{color:var(--muted);text-decoration:none;font-weight:600;padding:10px 0;display:inline-block}
+.info{color:var(--muted);font-weight:700}
+h1{font-size:1.5em;font-weight:800;margin-bottom:10px}
+h2{font-size:1.15em;margin-bottom:8px}
+.card{background:var(--card);border:2px solid var(--border);border-radius:var(--r);padding:18px 16px;margin-bottom:12px}
+p{line-height:1.45;margin-bottom:8px}
+.muted{color:var(--muted);font-size:.92em}
+.btn{display:block;width:100%;min-height:50px;margin-top:10px;padding:13px;border:0;border-radius:14px;background:var(--text);color:#fff;font:inherit;font-size:1.05em;font-weight:700;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--text);border:2px solid var(--border)}
+.btn.acc{background:var(--accent)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:10px}.row .btn{margin-top:10px}
+.bar{height:10px;background:var(--border);border-radius:99px;overflow:hidden;margin:6px 0 12px}
+.bar div{height:100%;width:100%;background:var(--accent)}
+.msg{min-height:1.5em;font-weight:700;text-align:center;margin:6px 0;line-height:1.35}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.big{font-size:3em;text-align:center;margin:4px 0}
+.score{font-size:1.6em;font-weight:800;text-align:center;margin-bottom:6px}
+.namebox{display:flex;gap:8px;margin:12px 0 4px}
+.namebox input{flex:1;min-width:0;font:inherit;font-size:1.1em;padding:12px;border:2px solid var(--border);border-radius:12px;-webkit-user-select:text;user-select:text}
+.namebox button{min-height:48px;padding:0 16px;border:0;border-radius:12px;background:var(--ok);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.sb{margin-top:10px}
+.sb .z{display:flex;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:10px;font-weight:600}
+.sb .z:nth-child(odd){background:#fdf3e4}
+.sb .z.neu{background:#dff5ea;outline:2px solid var(--ok)}
+.sb .z span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb .leer{color:var(--muted);padding:8px 10px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hidden{display:none}
+
+.grid{display:grid;gap:6px;justify-content:center;margin:8px 0}
+.cell{width:52px;height:52px;border:2px solid var(--border);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:1.6em;font-weight:800;text-transform:uppercase}
+.cell.f{border-color:#b9b4c7}.cell.g{background:var(--ok);border-color:var(--ok);color:#fff}.cell.y{background:var(--gelb);border-color:var(--gelb);color:#fff}.cell.x{background:var(--grau);border-color:var(--grau);color:#fff}
+.kb{margin-top:8px}.kbr{display:flex;gap:4px;justify-content:center;margin-bottom:6px}
+.k{flex:1;min-width:0;height:52px;border:0;border-radius:8px;background:#ece4d6;font:inherit;font-weight:800;font-size:1em;text-transform:uppercase;color:var(--text);cursor:pointer;padding:0}
+.k.w{flex:1.6}.k.g{background:var(--ok);color:#fff}.k.y{background:var(--gelb);color:#fff}.k.x{background:var(--grau);color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../#alle">‹ Lernecke</a><span class="info" id="info"></span></div>
+  <h1>🟩 Wortraten</h1>
+  <div id="app"></div>
+</div>
+<script>
+const DATA={"w4":["affe","arzt","auge","auto","baby","bach","bahn","ball","bank","baum","bein","berg","bett","bild","blau","blut","boot","brav","brot","buch","bunt","burg","böse","dach","dick","dorf","dose","dünn","eier","ente","erde","esel","eule","feld","fels","fest","film","frau","frei","froh","gans","gelb","glas","gras","grau","grün","haar","hahn","hals","hand","hart","hase","haus","haut","hefe","heft","hell","hemd","herd","herr","herz","hoch","hose","huhn","hund","igel","jahr","jung","kalb","kalt","keks","kind","kino","kiwi","klug","knie","kopf","korb","kurz","käse","lamm","land","lang","laut","leer","lieb","lied","lift","lila","limo","luft","löwe","mama","mann","maus","meer","mehl","mond","moos","mund","nase","nass","nett","netz","nuss","ofen","papa","park","post","rabe","reis","ring","rock","rosa","rund","saft","salz","sand","sofa","sohn","stau","tanz","taxi","team","teig","text","tief","tier","topf","tuch","turm","tüte","vase","voll","wald","wand","warm","weit","welt","wild","wind","wolf","wort","wurm","zahl","zahm","zahn","zaun","zeit","zelt","ziel"],"w5":["abend","adler","ampel","amsel","apfel","bauch","bauen","biber","biene","birke","birne","blatt","blitz","blume","bluse","boden","bohne","braun","breit","bühne","clown","dachs","decke","echse","eckig","eiche","enkel","erbse","essen","essig","falke","farbe","feder","feuer","fisch","flach","fluss","flöte","frech","frost","fuchs","gabel","geben","gehen","geige","geist","glatt","gurke","hafen","handy","hasen","heute","hexen","holen","honig","höhle","hören","hügel","insel","jacke","junge","kabel","kakao","kappe","karte","katze","kekse","kerze","kette","kiosk","kiste","kleid","klein","krebs","krone","kröte","kunst","käfer","küche","laden","lager","lampe","leise","lesen","licht","linse","lippe","luchs","malen","mango","mappe","markt","mathe","meise","milch","monat","motor","musik","mutig","möhre","möwen","mücke","mütze","nacht","nebel","nudel","onkel","otter","party","pause","pferd","pfote","pilze","pizza","platz","pokal","preis","puppe","quark","radio","ratte","regal","regen","reich","reise","rippe","robbe","rosen","rufen","ruhig","sagen","sahne","salat","sauer","schaf","schal","schuh","schön","sehen","socke","sonne","spatz","spiel","spitz","sport","stadt","stall","stark","stein","stern","stier","stift","stirn","strom","stuhl","sturm","suppe","tafel","tanne","tante","tasse","taube","teich","tiere","tiger","tisch","torte","traum","vater","vogel","wange","wanne","weich","welle","wespe","wiese","woche","wolke","wurst","wüste","zebra","ziege","zunge","zwerg"]};
+
+const $=(s,r)=>(r||document).querySelector(s);
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function sl(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function ss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+const SB={
+  load(g){try{const a=JSON.parse(sl('lernecke:'+g+':scores'));return Array.isArray(a)?a.filter(x=>x&&typeof x.p==='number'):[]}catch(e){return[]}},
+  add(g,name,p,info){const a=SB.load(g);const e={n:name,p:p,i:info||'',t:Date.now()};a.push(e);a.sort((x,y)=>y.p-x.p||x.t-y.t);const top=a.slice(0,10);ss('lernecke:'+g+':scores',JSON.stringify(top));return top.findIndex(x=>x.t===e.t&&x.n===e.n&&x.p===e.p)},
+  clean(n){return String(n||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').trim().slice(0,12)},
+  view(g,hi){
+    const box=el('div','sb');const list=SB.load(g);
+    if(!list.length){box.appendChild(el('div','leer','Noch keine Einträge – sei der Erste! 🏆'))}
+    list.forEach((x,i)=>{const z=el('div','z'+(i===hi?' neu':''));
+      z.appendChild(el('span','',(i+1)+'. '+x.n+(x.i?' · '+x.i:'')));z.appendChild(el('span','',x.p+' Punkte'));box.appendChild(z)});
+    box.appendChild(el('p','muted','Die Bestenliste wird nur auf diesem Gerät gespeichert.'));
+    return box;
+  }
+};
+// Endbildschirm mit Namenseingabe und Bestenliste
+function endScreen(root,o){
+  root.innerHTML='';
+  const card=el('div','card');
+  card.appendChild(el('div','big',o.emoji||'🏁'));
+  card.appendChild(el('div','score',o.p+' Punkte'));
+  (o.lines||[]).forEach(t=>card.appendChild(el('p','',t)));
+  const sbHost=el('div');
+  if(o.p>0){
+    const nb=el('div','namebox');
+    const inp=el('input');inp.type='text';inp.maxLength=12;inp.placeholder='Dein Name';inp.value=SB.clean(sl('lernecke:name'));
+    inp.setAttribute('autocomplete','off');inp.setAttribute('autocapitalize','words');inp.setAttribute('enterkeyhint','done');inp.setAttribute('aria-label','Dein Name');
+    const b=el('button','','Eintragen');b.type='button';
+    const go=()=>{
+      const n=SB.clean(inp.value)||'Spieler';ss('lernecke:name',n);
+      const idx=SB.add(o.g,n,o.p,o.info);
+      nb.remove();sbHost.innerHTML='';
+      sbHost.appendChild(el('h2','',idx>=0?'🏆 Platz '+(idx+1)+' – super!':'🏆 Bestenliste'));
+      sbHost.appendChild(SB.view(o.g,idx));
+    };
+    b.onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+    nb.appendChild(inp);nb.appendChild(b);card.appendChild(nb);
+    sbHost.appendChild(el('p','muted','Trag deinen Namen ein, dann kommst du in die Bestenliste.'));
+  }else{
+    sbHost.appendChild(el('h2','','🏆 Bestenliste'));sbHost.appendChild(SB.view(o.g,-1));
+  }
+  card.appendChild(sbHost);root.appendChild(card);
+  const again=el('button','btn acc','Nochmal spielen');again.onclick=o.again;root.appendChild(again);
+  const home=el('a','btn sec','‹ Zurück zur Lernecke');home.href='../#alle';home.style.textDecoration='none';home.style.textAlign='center';root.appendChild(home);
+  window.scrollTo(0,0);
+}
+// Knöpfe "Bestenliste" auf dem Startbildschirm
+function boardButtons(root,defs){
+  const host=el('div');const row=el('div','row');
+  defs.forEach(d=>{const b=el('button','btn sec','🏆 '+d[0]);b.onclick=()=>{host.innerHTML='';host.appendChild(el('h2','','🏆 '+d[0]));host.appendChild(SB.view(d[1],-1))};row.appendChild(b)});
+  root.appendChild(row);root.appendChild(host);
+}
+function timerBar(bar,left,total){bar.style.width=Math.max(0,left/total*100)+'%';bar.style.background=left/total<.25?'var(--bad)':'var(--accent)'}
+
+
+const PTS=[100,80,60,40,25,15];
+const app=$('#app');
+let N=5,words=[],wi=0,total=0,secret='',rows=[],cur='',over=false,results=[],keyState={},msg='',msgCls='',active=false;
+function home(){
+  active=false;app.innerHTML='';$('#info').textContent='';
+  const c=el('div','card');
+  c.appendChild(el('p','','Errate das geheime Wort in 6 Versuchen!'));
+  c.appendChild(el('p','muted','🟩 grün: richtiger Buchstabe am richtigen Platz'));
+  c.appendChild(el('p','muted','🟨 gelb: Buchstabe kommt im Wort vor, aber woanders'));
+  c.appendChild(el('p','muted','⬜ grau: Buchstabe kommt nicht vor'));
+  c.appendChild(el('p','muted','Eine Runde hat 5 Wörter. Je schneller du ein Wort errätst, desto mehr Punkte.'));
+  app.appendChild(c);
+  const a=el('button','btn acc','Leicht – 4 Buchstaben');a.onclick=()=>startRound(4);app.appendChild(a);
+  const b=el('button','btn acc','Normal – 5 Buchstaben');b.onclick=()=>startRound(5);app.appendChild(b);
+  boardButtons(app,[['Leicht','wortraten4'],['Normal','wortraten5']]);
+}
+function startRound(n){N=n;words=shuffle(DATA['w'+n]).slice(0,5);wi=0;total=0;results=[];nextWord()}
+function nextWord(){secret=words[wi];rows=[];cur='';over=false;keyState={};msg='';msgCls='';active=true;draw()}
+function evalGuess(g,s){
+  const res=Array(N).fill('x'),cnt={};
+  for(let i=0;i<N;i++){if(g[i]===s[i])res[i]='g';else cnt[s[i]]=(cnt[s[i]]||0)+1}
+  for(let i=0;i<N;i++){if(res[i]==='g')continue;if(cnt[g[i]]>0){res[i]='y';cnt[g[i]]--}}
+  return res;
+}
+const KB=['qwertzuiopü','asdfghjklöä','#yxcvbnm<'];
+function draw(){
+  app.innerHTML='';$('#info').textContent='Wort '+(wi+1)+'/5 · '+total+' Pkt';
+  const g=el('div','grid');g.style.gridTemplateColumns='repeat('+N+',52px)';
+  for(let r=0;r<6;r++){
+    for(let c=0;c<N;c++){
+      const cell=el('div','cell');
+      if(r<rows.length){cell.textContent=rows[r].g[c];cell.classList.add(rows[r].res[c])}
+      else if(r===rows.length&&!over&&cur[c]){cell.textContent=cur[c];cell.classList.add('f')}
+      g.appendChild(cell);
+    }
+  }
+  app.appendChild(g);
+  const m=el('div','msg '+msgCls,msg);m.id='msg';app.appendChild(m);
+  if(over){
+    const last=wi===4;
+    const b=el('button','btn acc',last?'Ergebnis ansehen':'Nächstes Wort');b.onclick=advance;app.appendChild(b);
+  }else{
+    const kb=el('div','kb');
+    KB.forEach(row=>{const r=el('div','kbr');
+      for(const ch of row){
+        const b=el('button','k'+(ch==='#'||ch==='<'?' w':''));
+        if(ch==='#'){b.textContent='OK';b.onclick=enter}
+        else if(ch==='<'){b.textContent='⌫';b.setAttribute('aria-label','Löschen');b.onclick=del}
+        else{b.textContent=ch;if(keyState[ch])b.classList.add(keyState[ch]);b.onclick=()=>type(ch)}
+        r.appendChild(b)}
+      kb.appendChild(r)});
+    app.appendChild(kb);
+  }
+}
+function type(ch){if(over||!active)return;if(cur.length<N){cur+=ch;msg='';draw()}}
+function del(){if(over||!active)return;cur=cur.slice(0,-1);msg='';draw()}
+function enter(){
+  if(over||!active)return;
+  if(cur.length<N){msg='Zu kurz – du brauchst '+N+' Buchstaben.';msgCls='bad';draw();const g=$('.grid');g.classList.add('shake');return}
+  const res=evalGuess(cur,secret);
+  rows.push({g:cur,res});
+  const rank={x:1,y:2,g:3};
+  for(let i=0;i<N;i++){const k=cur[i];if(!keyState[k]||rank[res[i]]>rank[keyState[k]])keyState[k]=res[i]}
+  const win=cur===secret;cur='';
+  if(win){over=true;const p=PTS[rows.length-1];total+=p;results.push(secret+' ✔ '+rows.length+(rows.length===1?' Versuch':' Versuche')+' (+'+p+')');msg='Super! In '+rows.length+(rows.length===1?' Versuch':' Versuchen')+' – +'+p+' Punkte 🎉';msgCls='ok'}
+  else if(rows.length===6){over=true;results.push(secret+' ✘ nicht gefunden');msg='Schade – das Wort war „'+secret.toUpperCase()+'“.';msgCls='bad'}
+  else{msg='';msgCls=''}
+  draw();
+}
+function advance(){
+  if(wi<4){wi++;nextWord()}
+  else{active=false;endScreen(app,{g:'wortraten'+N,p:total,info:N+' Buchstaben',emoji:total>=300?'🏆':total>=150?'🎉':'👍',lines:results,again:()=>startRound(N)});$('#info').textContent=''}
+}
+document.addEventListener('keydown',e=>{
+  if(!active||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='Enter'){e.preventDefault();over?advance():enter()}
+  else if(e.key==='Backspace'){del()}
+  else if(/^[a-zA-ZäöüÄÖÜ]$/.test(e.key)){type(e.key.toLowerCase())}
+});
+home();
+
+</script>
+</body>
+</html>
