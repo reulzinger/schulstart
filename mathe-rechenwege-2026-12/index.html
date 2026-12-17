@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#fff8ef">
+  <title>Mathe – Rechenwege & Co. – Lernecke</title>
+  <style>
+    :root { --bg:#fff8ef; --card:#fff; --text:#2b2a33; --muted:#8a8696; --border:#f0e6d8;
+            --accent:#4c8bf5; --ok:#2bb673; --bad:#e85d75; --r:18px; }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg);
+           color:var(--text); min-height:100vh; padding:max(16px,env(safe-area-inset-top)) 16px 40px;
+           -webkit-font-smoothing:antialiased; }
+    .wrap { max-width:560px; margin:0 auto; }
+    .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+    .back { color:var(--muted); text-decoration:none; font-weight:600; }
+    .count { color:var(--muted); font-weight:600; }
+    h1 { font-size:1.5em; font-weight:800; margin-bottom:12px; }
+    .bar { height:10px; background:var(--border); border-radius:99px; overflow:hidden; margin-bottom:20px; }
+    .bar div { height:100%; width:0; background:var(--accent); transition:width .3s; }
+    .card { background:var(--card); border:2px solid var(--border); border-radius:var(--r); padding:22px 18px; }
+    .q { font-size:1.3em; font-weight:700; line-height:1.35; margin-bottom:18px; }
+    .opts { display:grid; gap:10px; }
+    .opt { font:inherit; font-size:1.08em; font-weight:600; text-align:left; padding:16px; border-radius:14px;
+           border:2px solid var(--border); background:#fff; color:var(--text); cursor:pointer; }
+    .opt.ok { background:var(--ok); border-color:var(--ok); color:#fff; }
+    .opt.bad { background:var(--bad); border-color:var(--bad); color:#fff; }
+    .opt:disabled { cursor:default; }
+    .feedback { margin-top:16px; font-size:1.02em; line-height:1.4; min-height:1.4em; }
+    .btn { display:block; width:100%; margin-top:16px; padding:16px; border:0; border-radius:14px;
+           background:var(--text); color:#fff; font:inherit; font-size:1.08em; font-weight:700; cursor:pointer; }
+    .btn.secondary { background:var(--card); color:var(--text); border:2px solid var(--border); }
+    .result { text-align:center; }
+    .big { font-size:3.2em; margin:6px 0; }
+    .score { font-size:1.4em; font-weight:800; }
+    .hidden { display:none; }
+    .sub { color:var(--muted); font-weight:600; margin:-6px 0 14px; line-height:1.35; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+    .chip { font:inherit; font-size:.88em; font-weight:700; padding:10px 11px; min-height:44px; border-radius:99px;
+            border:2px solid var(--border); background:#fff; color:var(--text); cursor:pointer; }
+    .chip.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .chip.ausw { border-style:dashed; }
+    .bild { margin:0 0 16px; text-align:center; background:#fffdf8; border:2px solid var(--border); border-radius:14px; padding:8px; }
+    .bild svg { width:100%; max-width:420px; height:auto; }
+    .rundeThemen { margin:10px 0 0; text-align:left; font-weight:600; line-height:1.7; }
+    h2 { font-size:1.15em; margin:18px 0 8px; }
+    .zeile { margin:10px 0; }
+    .zeile .name { display:flex; justify-content:space-between; gap:8px; font-weight:700; margin-bottom:4px; }
+    .zeile .name span:last-child { color:var(--muted); font-weight:600; font-size:.92em; }
+    .balken { display:flex; height:14px; border-radius:99px; overflow:hidden; background:var(--border); }
+    .balken i { display:block; height:100%; }
+    .balken .g { background:var(--ok); } .balken .r { background:var(--bad); }
+    .gesamt { font-size:1.15em; font-weight:700; line-height:1.5; }
+    .fehlerliste { list-style:none; display:grid; gap:8px; margin-top:6px; }
+    .fehlerliste li { background:#fff7f8; border:2px solid #f6d3da; border-radius:12px; padding:10px 12px; line-height:1.35; }
+    .fehlerliste small { display:block; color:var(--muted); font-weight:600; margin-top:2px; }
+    .verlauf { list-style:none; line-height:1.9; font-weight:600; }
+    .leer { color:var(--muted); font-weight:600; }
+  
+:root{--bg:#fff8ef;--card:#fff;--text:#2b2a33;--muted:#8a8696;--border:#f0e6d8;--accent:#5b7cfa;--accent2:#8b5cf6;--ok:#22b573;--bad:#ef5a78;--shadow:0 8px 24px rgba(91,70,140,.12);--shadow-s:0 2px 8px rgba(91,70,140,.10);--r:22px}
+body{background:radial-gradient(900px 420px at 50% -140px,#ffe2c2 0,rgba(255,226,194,0) 70%),linear-gradient(180deg,#fff8ef,#fff1f3) fixed;font-family:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+.wrap>*,#app>*{animation:rise .35s ease both}
+.back{background:#fff;border-radius:99px;padding:8px 14px!important;box-shadow:var(--shadow-s);font-size:.92em;color:var(--text)!important}
+h1{letter-spacing:-.02em}
+.card{border:0!important;box-shadow:var(--shadow);border-radius:var(--r)!important}
+.btn{border-radius:16px!important;background:linear-gradient(135deg,#3d3a55,#2b2a33)!important;box-shadow:0 4px 0 #14131b,0 8px 16px rgba(20,19,27,.15);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #14131b}
+.btn.acc{background:linear-gradient(135deg,var(--accent),var(--accent2))!important;box-shadow:0 4px 0 #4a3fb0,0 8px 16px rgba(91,70,200,.25)}
+.btn.acc:active{box-shadow:0 1px 0 #4a3fb0}
+.btn.sec,.btn.secondary{background:#fff!important;color:var(--text)!important;border:0!important;box-shadow:0 4px 0 #eadfce,var(--shadow-s)}
+.btn.sec:active,.btn.secondary:active{box-shadow:0 1px 0 #eadfce}
+.bar{height:12px!important;border-radius:99px;background:#f1e6d6!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}
+.bar div{background:linear-gradient(90deg,var(--accent),var(--accent2))!important;border-radius:99px}
+.opt{border:0!important;box-shadow:0 4px 0 #eadfce,var(--shadow-s);border-radius:16px!important;transition:transform .08s,box-shadow .08s}
+.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #eadfce}
+.opt.ok{box-shadow:0 4px 0 #168a56!important;animation:pop .3s}
+.opt.bad{box-shadow:0 4px 0 #c13c58!important}
+.chip{border:0!important;box-shadow:var(--shadow-s)}
+.chip.on{background:linear-gradient(135deg,var(--accent),var(--accent2))!important;color:#fff!important}
+.score{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-size:2em!important}
+.big{animation:pop .5s}
+.confetti{position:fixed;top:-30px;font-size:24px;pointer-events:none;z-index:50;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.9}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.q{letter-spacing:-.01em}
+.zeile,.gesamt,.fehlerliste li{border-radius:14px}
+.balken{border-radius:99px}
+.bild{border-radius:16px;box-shadow:var(--shadow-s)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="../">‹ Lernecke</a>
+    <span class="count" id="count"></span>
+  </div>
+  <h1 id="titel"></h1>
+  <p class="sub">Übe für die Arbeit am 18.12.2026: Rechenwege, Entdeckerpäckchen, Baumdiagramme, Würfeln und Preise.</p>
+  <div class="chips" id="chips"></div>
+  <div class="bar"><div id="bar"></div></div>
+
+  <div class="card" id="quiz">
+    <div class="q" id="frage"></div>
+    <div class="bild hidden" id="bild"></div>
+    <div class="opts" id="opts"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn hidden" id="weiter">Weiter</button>
+  </div>
+
+  <div class="card result hidden" id="ergebnis">
+    <div class="big" id="smiley"></div>
+    <div class="score" id="score"></div>
+    <p class="feedback" id="lob"></p>
+    <div class="rundeThemen" id="rundeThemen"></div>
+    <button class="btn" id="fehler">Nur die Fehler nochmal</button>
+    <button class="btn secondary" id="neu">Nochmal</button>
+    <button class="btn secondary" id="zuAusw">📊 Auswertung ansehen</button>
+  </div>
+
+  <div class="card hidden" id="ausw"></div>
+</div>
+
+<script>
+/* ======== INHALT: nur diesen Teil für eine neue App anpassen ======== */
+const TITEL = "Mathe – Rechenwege & Co.";
+const THEMEN = [
+  { k: "klein", n: "Kleine und große Aufgaben", c: "Klein & groß", e: "🔢" },
+  { k: "stellen", n: "Einer, Zehner, Hunderter", c: "E · Z · H", e: "🧱" },
+  { k: "halb", n: "Rechenwege (halbschriftlich)", c: "Rechenwege", e: "🛤️" },
+  { k: "ergaenzen", n: "Zum Tausender ergänzen", c: "Tausender", e: "🎯" },
+  { k: "paeckchen", n: "Entdeckerpäckchen", c: "Päckchen", e: "🔍" },
+  { k: "vergleich", n: "Kleiner, größer, gleich", c: "< > =", e: "⚖️" },
+  { k: "gauss", n: "Forscherseite: Gauß", c: "Gauß", e: "🧠" },
+  { k: "baum", n: "Baumdiagramme", c: "Baumdiagramm", e: "🌳" },
+  { k: "wuerfel", n: "Würfeln & Wahrscheinlichkeit", c: "Würfeln", e: "🎲" },
+  { k: "preise", n: "Preise zuordnen", c: "Preise", e: "🍎" },
+];
+const FRAGEN = [
+  // t = Thema, a = richtige Antwort, f = falsche Antworten, tipp = Erklärung, bild = SVG (optional)
+  {"t": "klein", "q": "Du weißt: 4 + 5 = 9. Wie viel ist 400 + 500?", "a": "900", "f": ["9", "90", "1000"], "tipp": "4 plus 5 gleich 9. Also ist 400 plus 500 gleich 900.", "id": "klein1"},
+  {"t": "klein", "q": "Du weißt: 6 + 2 = 8. Wie viel ist 60 + 20?", "a": "80", "f": ["8", "800", "90"], "tipp": "6 plus 2 gleich 8. Also ist 60 plus 20 gleich 80.", "id": "klein2"},
+  {"t": "klein", "q": "Du weißt: 6 + 2 = 8. Wie viel ist 600 + 200?", "a": "800", "f": ["8", "80", "900"], "tipp": "6 plus 2 gleich 8. Also ist 600 plus 200 gleich 800.", "id": "klein3"},
+  {"t": "klein", "q": "Du weißt: 3 + 4 = 7. Wie viel ist 30 + 40?", "a": "70", "f": ["7", "700", "80"], "tipp": "3 plus 4 gleich 7. Also ist 30 plus 40 gleich 70.", "id": "klein4"},
+  {"t": "klein", "q": "Du weißt: 3 + 4 = 7. Wie viel ist 300 + 400?", "a": "700", "f": ["7", "70", "800"], "tipp": "3 plus 4 gleich 7. Also ist 300 plus 400 gleich 700.", "id": "klein5"},
+  {"t": "klein", "q": "Du weißt: 2 + 5 = 7. Wie viel ist 20 + 50?", "a": "70", "f": ["7", "700", "80"], "tipp": "2 plus 5 gleich 7. Also ist 20 plus 50 gleich 70.", "id": "klein6"},
+  {"t": "klein", "q": "Du weißt: 2 + 5 = 7. Wie viel ist 200 + 500?", "a": "700", "f": ["7", "70", "800"], "tipp": "2 plus 5 gleich 7. Also ist 200 plus 500 gleich 700.", "id": "klein7"},
+  {"t": "klein", "q": "Du weißt: 5 + 3 = 8. Wie viel ist 50 + 30?", "a": "80", "f": ["8", "800", "90"], "tipp": "5 plus 3 gleich 8. Also ist 50 plus 30 gleich 80.", "id": "klein8"},
+  {"t": "klein", "q": "Du weißt: 5 + 3 = 8. Wie viel ist 500 + 300?", "a": "800", "f": ["8", "80", "900"], "tipp": "5 plus 3 gleich 8. Also ist 500 plus 300 gleich 800.", "id": "klein9"},
+  {"t": "klein", "q": "Du weißt: 7 + 1 = 8. Wie viel ist 70 + 10?", "a": "80", "f": ["8", "800", "90"], "tipp": "7 plus 1 gleich 8. Also ist 70 plus 10 gleich 80.", "id": "klein10"},
+  {"t": "klein", "q": "Du weißt: 7 + 1 = 8. Wie viel ist 700 + 100?", "a": "800", "f": ["8", "80", "900"], "tipp": "7 plus 1 gleich 8. Also ist 700 plus 100 gleich 800.", "id": "klein11"},
+  {"t": "klein", "q": "Du weißt: 9 − 7 = 2. Wie viel ist 90 − 70?", "a": "20", "f": ["2", "200", "160"], "tipp": "9 minus 7 gleich 2. Also ist 90 minus 70 gleich 20.", "id": "klein12"},
+  {"t": "klein", "q": "Du weißt: 9 − 7 = 2. Wie viel ist 900 − 700?", "a": "200", "f": ["2", "2000", "1600"], "tipp": "9 minus 7 gleich 2. Also ist 900 minus 700 gleich 200.", "id": "klein13"},
+  {"t": "klein", "q": "Du weißt: 5 − 3 = 2. Wie viel ist 50 − 30?", "a": "20", "f": ["2", "200", "80"], "tipp": "5 minus 3 gleich 2. Also ist 50 minus 30 gleich 20.", "id": "klein14"},
+  {"t": "klein", "q": "Du weißt: 5 − 3 = 2. Wie viel ist 500 − 300?", "a": "200", "f": ["2", "2000", "800"], "tipp": "5 minus 3 gleich 2. Also ist 500 minus 300 gleich 200.", "id": "klein15"},
+  {"t": "klein", "q": "Du weißt: 8 − 7 = 1. Wie viel ist 80 − 70?", "a": "10", "f": ["1", "100", "150"], "tipp": "8 minus 7 gleich 1. Also ist 80 minus 70 gleich 10.", "id": "klein16"},
+  {"t": "klein", "q": "Du weißt: 8 − 7 = 1. Wie viel ist 800 − 700?", "a": "100", "f": ["1", "1000", "1500"], "tipp": "8 minus 7 gleich 1. Also ist 800 minus 700 gleich 100.", "id": "klein17"},
+  {"t": "klein", "q": "Du weißt: 9 − 4 = 5. Wie viel ist 90 − 40?", "a": "50", "f": ["5", "500", "130"], "tipp": "9 minus 4 gleich 5. Also ist 90 minus 40 gleich 50.", "id": "klein18"},
+  {"t": "klein", "q": "Du weißt: 9 − 4 = 5. Wie viel ist 900 − 400?", "a": "500", "f": ["5", "5000", "1300"], "tipp": "9 minus 4 gleich 5. Also ist 900 minus 400 gleich 500.", "id": "klein19"},
+  {"t": "klein", "q": "Du weißt: 7 − 2 = 5. Wie viel ist 70 − 20?", "a": "50", "f": ["5", "500", "90"], "tipp": "7 minus 2 gleich 5. Also ist 70 minus 20 gleich 50.", "id": "klein20"},
+  {"t": "klein", "q": "Du weißt: 7 − 2 = 5. Wie viel ist 700 − 200?", "a": "500", "f": ["5", "5000", "900"], "tipp": "7 minus 2 gleich 5. Also ist 700 minus 200 gleich 500.", "id": "klein21"},
+  {"t": "klein", "q": "12 + 5 = 17. Wie viel ist 112 + 5?", "a": "117", "f": ["177", "172", "1 117"], "tipp": "Nur der Einer ändert sich: 2 + 5 = 7. Die 1 Hunderter und die 1 Zehner bleiben.", "id": "klein22"},
+  {"t": "klein", "q": "26 + 3 = 29. Wie viel ist 226 + 3?", "a": "229", "f": ["259", "229 + 3", "232"], "tipp": "6 + 3 = 9 – Zehner und Hunderter bleiben gleich.", "id": "klein23"},
+  {"t": "klein", "q": "34 + 5 = 39. Wie viel ist 434 + 5?", "a": "439", "f": ["489", "399", "434"], "tipp": "4 + 5 = 9, der Rest bleibt stehen.", "id": "klein24"},
+  {"t": "klein", "q": "33 + 3 = 36. Wie viel ist 333 + 3?", "a": "336", "f": ["366", "369", "363"], "tipp": "3 + 3 = 6, die anderen Ziffern bleiben.", "id": "klein25"},
+  {"t": "klein", "q": "17 − 3 = 14. Wie viel ist 317 − 3?", "a": "314", "f": ["344", "320", "311"], "tipp": "7 − 3 = 4, die anderen Ziffern bleiben.", "id": "klein26"},
+  {"t": "klein", "q": "48 − 5 = 43. Wie viel ist 948 − 5?", "a": "943", "f": ["993", "953", "433"], "tipp": "8 − 5 = 3, die anderen Ziffern bleiben.", "id": "klein27"},
+  {"t": "klein", "q": "89 − 2 = 87. Wie viel ist 589 − 2?", "a": "587", "f": ["567", "589", "578"], "tipp": "9 − 2 = 7, der Rest bleibt.", "id": "klein28"},
+  {"t": "klein", "q": "25 − 4 = 21. Wie viel ist 625 − 4?", "a": "621", "f": ["661", "629", "211"], "tipp": "5 − 4 = 1, der Rest bleibt.", "id": "klein29"},
+  {"t": "klein", "q": "Welche kleine Aufgabe hilft dir bei 600 − 300?", "a": "6 − 3", "f": ["60 − 30", "600 − 3", "6 + 3"], "tipp": "600 − 300 sind 6 Hunderter minus 3 Hunderter. Also 6 − 3 = 3, und 3 Hunderter sind 300.", "id": "klein30"},
+  {"t": "klein", "q": "Welche kleine Aufgabe hilft dir bei 40 + 50?", "a": "4 + 5", "f": ["40 + 5", "4 + 50", "400 + 500"], "tipp": "4 Zehner plus 5 Zehner sind 9 Zehner = 90.", "id": "klein31"},
+  {"t": "klein", "q": "Welche große Aufgabe passt zu 8 − 7 = 1 und 80 − 70 = 10?", "a": "800 − 700", "f": ["8 − 70", "800 − 7", "80 − 700"], "tipp": "Aus Einern werden Zehner, dann Hunderter: 800 − 700 = 100.", "id": "klein32"},
+  {"t": "stellen", "q": "Was verändert sich bei 434 + 2 = 436?", "a": "Der Einer wird größer", "f": ["Der Zehner wird größer", "Der Hunderter wird größer", "Der Einer bleibt gleich"], "tipp": "434 + 2 = 436. Nur der Einer verändert sich, er wird größer. Die anderen Stellen bleiben gleich.", "id": "stellen1"},
+  {"t": "stellen", "q": "Was verändert sich bei 434 + 20 = 454?", "a": "Der Zehner wird größer", "f": ["Der Einer wird größer", "Der Hunderter wird größer", "Der Zehner bleibt gleich"], "tipp": "434 + 20 = 454. Nur der Zehner verändert sich, er wird größer. Die anderen Stellen bleiben gleich.", "id": "stellen2"},
+  {"t": "stellen", "q": "Was verändert sich bei 434 + 200 = 634?", "a": "Der Hunderter wird größer", "f": ["Der Einer wird größer", "Der Zehner wird größer", "Der Hunderter bleibt gleich"], "tipp": "434 + 200 = 634. Nur der Hunderter verändert sich, er wird größer. Die anderen Stellen bleiben gleich.", "id": "stellen3"},
+  {"t": "stellen", "q": "Was verändert sich bei 215 + 4 = 219?", "a": "Der Einer wird größer", "f": ["Der Zehner wird größer", "Der Hunderter wird größer", "Der Einer bleibt gleich"], "tipp": "215 + 4 = 219. Nur der Einer verändert sich, er wird größer. Die anderen Stellen bleiben gleich.", "id": "stellen4"},
+  {"t": "stellen", "q": "Was verändert sich bei 215 + 40 = 255?", "a": "Der Zehner wird größer", "f": ["Der Einer wird größer", "Der Hunderter wird größer", "Der Zehner bleibt gleich"], "tipp": "215 + 40 = 255. Nur der Zehner verändert sich, er wird größer. Die anderen Stellen bleiben gleich.", "id": "stellen5"},
+  {"t": "stellen", "q": "Was verändert sich bei 215 + 400 = 615?", "a": "Der Hunderter wird größer", "f": ["Der Einer wird größer", "Der Zehner wird größer", "Der Hunderter bleibt gleich"], "tipp": "215 + 400 = 615. Nur der Hunderter verändert sich, er wird größer. Die anderen Stellen bleiben gleich.", "id": "stellen6"},
+  {"t": "stellen", "q": "Was verändert sich bei 326 + 30 = 356?", "a": "Der Zehner wird größer", "f": ["Der Einer wird größer", "Der Hunderter wird größer", "Der Zehner bleibt gleich"], "tipp": "326 + 30 = 356. Nur der Zehner verändert sich, er wird größer. Die anderen Stellen bleiben gleich.", "id": "stellen7"},
+  {"t": "stellen", "q": "Was verändert sich bei 742 + 200 = 942?", "a": "Der Hunderter wird größer", "f": ["Der Einer wird größer", "Der Zehner wird größer", "Der Hunderter bleibt gleich"], "tipp": "742 + 200 = 942. Nur der Hunderter verändert sich, er wird größer. Die anderen Stellen bleiben gleich.", "id": "stellen8"},
+  {"t": "stellen", "q": "Was verändert sich bei 456 + 3 = 459?", "a": "Der Einer wird größer", "f": ["Der Zehner wird größer", "Der Hunderter wird größer", "Der Einer bleibt gleich"], "tipp": "456 + 3 = 459. Nur der Einer verändert sich, er wird größer. Die anderen Stellen bleiben gleich.", "id": "stellen9"},
+  {"t": "stellen", "q": "Was verändert sich bei 879 − 60 = 819?", "a": "Der Zehner wird kleiner", "f": ["Der Einer wird kleiner", "Der Hunderter wird kleiner", "Der Zehner bleibt gleich"], "tipp": "879 − 60 = 819. Nur der Zehner verändert sich, er wird kleiner. Die anderen Stellen bleiben gleich.", "id": "stellen10"},
+  {"t": "stellen", "q": "Was verändert sich bei 966 − 5 = 961?", "a": "Der Einer wird kleiner", "f": ["Der Zehner wird kleiner", "Der Hunderter wird kleiner", "Der Einer bleibt gleich"], "tipp": "966 − 5 = 961. Nur der Einer verändert sich, er wird kleiner. Die anderen Stellen bleiben gleich.", "id": "stellen11"},
+  {"t": "stellen", "q": "Was verändert sich bei 578 − 100 = 478?", "a": "Der Hunderter wird kleiner", "f": ["Der Einer wird kleiner", "Der Zehner wird kleiner", "Der Hunderter bleibt gleich"], "tipp": "578 − 100 = 478. Nur der Hunderter verändert sich, er wird kleiner. Die anderen Stellen bleiben gleich.", "id": "stellen12"},
+  {"t": "stellen", "q": "Was verändert sich bei 585 − 40 = 545?", "a": "Der Zehner wird kleiner", "f": ["Der Einer wird kleiner", "Der Hunderter wird kleiner", "Der Zehner bleibt gleich"], "tipp": "585 − 40 = 545. Nur der Zehner verändert sich, er wird kleiner. Die anderen Stellen bleiben gleich.", "id": "stellen13"},
+  {"t": "stellen", "q": "Was verändert sich bei 777 − 500 = 277?", "a": "Der Hunderter wird kleiner", "f": ["Der Einer wird kleiner", "Der Zehner wird kleiner", "Der Hunderter bleibt gleich"], "tipp": "777 − 500 = 277. Nur der Hunderter verändert sich, er wird kleiner. Die anderen Stellen bleiben gleich.", "id": "stellen14"},
+  {"t": "stellen", "q": "Was verändert sich bei 596 − 4 = 592?", "a": "Der Einer wird kleiner", "f": ["Der Zehner wird kleiner", "Der Hunderter wird kleiner", "Der Einer bleibt gleich"], "tipp": "596 − 4 = 592. Nur der Einer verändert sich, er wird kleiner. Die anderen Stellen bleiben gleich.", "id": "stellen15"},
+  {"t": "stellen", "q": "Was verändert sich bei 371 − 40 = 331?", "a": "Der Zehner wird kleiner", "f": ["Der Einer wird kleiner", "Der Hunderter wird kleiner", "Der Zehner bleibt gleich"], "tipp": "371 − 40 = 331. Nur der Zehner verändert sich, er wird kleiner. Die anderen Stellen bleiben gleich.", "id": "stellen16"},
+  {"t": "stellen", "q": "Was verändert sich bei 643 + 300 = 943?", "a": "Der Hunderter wird größer", "f": ["Der Einer wird größer", "Der Zehner wird größer", "Der Hunderter bleibt gleich"], "tipp": "643 + 300 = 943. Nur der Hunderter verändert sich, er wird größer. Die anderen Stellen bleiben gleich.", "id": "stellen17"},
+  {"t": "stellen", "q": "Was verändert sich bei 992 + 7 = 999?", "a": "Der Einer wird größer", "f": ["Der Zehner wird größer", "Der Hunderter wird größer", "Der Einer bleibt gleich"], "tipp": "992 + 7 = 999. Nur der Einer verändert sich, er wird größer. Die anderen Stellen bleiben gleich.", "id": "stellen18"},
+  {"t": "stellen", "q": "Was verändert sich bei 764 − 50 = 714?", "a": "Der Zehner wird kleiner", "f": ["Der Einer wird kleiner", "Der Hunderter wird kleiner", "Der Zehner bleibt gleich"], "tipp": "764 − 50 = 714. Nur der Zehner verändert sich, er wird kleiner. Die anderen Stellen bleiben gleich.", "id": "stellen19"},
+  {"t": "stellen", "q": "Was verändert sich bei 371 + 8 = 379?", "a": "Der Einer wird größer", "f": ["Der Zehner wird größer", "Der Hunderter wird größer", "Der Einer bleibt gleich"], "tipp": "371 + 8 = 379. Nur der Einer verändert sich, er wird größer. Die anderen Stellen bleiben gleich.", "id": "stellen20"},
+  {"t": "stellen", "q": "Bei 454 + 20 = 474: Welche Stelle bleibt gleich?", "a": "Der Einer und der Hunderter", "f": ["Der Zehner", "Nur der Hunderter", "Alle drei bleiben gleich"], "tipp": "Nur der Zehner wird größer (5 → 7). Einer (4) und Hunderter (4) bleiben.", "id": "stellen21"},
+  {"t": "stellen", "q": "Bei 632 + 300 = 932 wird …", "a": "nur der Hunderter größer", "f": ["nur der Zehner größer", "nur der Einer größer", "der Hunderter kleiner"], "tipp": "300 sind 3 Hunderter: 6 H → 9 H.", "id": "stellen22"},
+  {"t": "stellen", "q": "Bei 596 − 400 = 196 wird …", "a": "nur der Hunderter kleiner", "f": ["nur der Einer kleiner", "nur der Zehner kleiner", "der Hunderter größer"], "tipp": "400 sind 4 Hunderter: 5 H → 1 H.", "id": "stellen23"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 215 + 346 = ?", "a": "561", "f": ["571", "551", "661"], "tipp": "215 + 300 = 515; dann + 40 = 555; dann + 6 = 561.", "id": "halb1"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 117 + 143 = ?", "a": "260", "f": ["270", "250", "360"], "tipp": "117 + 100 = 217; dann + 40 = 257; dann + 3 = 260.", "id": "halb2"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 729 + 153 = ?", "a": "882", "f": ["892", "872", "982"], "tipp": "729 + 100 = 829; dann + 50 = 879; dann + 3 = 882.", "id": "halb3"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 452 + 229 = ?", "a": "681", "f": ["691", "671", "781"], "tipp": "452 + 200 = 652; dann + 20 = 672; dann + 9 = 681.", "id": "halb4"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 288 + 242 = ?", "a": "530", "f": ["540", "520", "630"], "tipp": "288 + 200 = 488; dann + 40 = 528; dann + 2 = 530.", "id": "halb5"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 376 + 416 = ?", "a": "792", "f": ["802", "782", "892"], "tipp": "376 + 400 = 776; dann + 10 = 786; dann + 6 = 792.", "id": "halb6"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 539 + 315 = ?", "a": "854", "f": ["864", "844", "954"], "tipp": "539 + 300 = 839; dann + 10 = 849; dann + 5 = 854.", "id": "halb7"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 538 + 246 = ?", "a": "784", "f": ["794", "774", "884"], "tipp": "538 + 200 = 738; dann + 40 = 778; dann + 6 = 784.", "id": "halb8"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 398 + 463 = ?", "a": "861", "f": ["871", "851", "961"], "tipp": "398 + 400 = 798; dann + 60 = 858; dann + 3 = 861.", "id": "halb9"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 234 + 351 = ?", "a": "585", "f": ["595", "575", "685"], "tipp": "234 + 300 = 534; dann + 50 = 584; dann + 1 = 585.", "id": "halb10"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 467 + 215 = ?", "a": "682", "f": ["692", "672", "782"], "tipp": "467 + 200 = 667; dann + 10 = 677; dann + 5 = 682.", "id": "halb11"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 318 + 275 = ?", "a": "593", "f": ["603", "583", "693"], "tipp": "318 + 200 = 518; dann + 70 = 588; dann + 5 = 593.", "id": "halb12"},
+  {"t": "halb", "q": "Natalia rechnet 215 + 346 und nimmt zuerst die Hunderter dazu. Wie lautet ihr erster Schritt?", "a": "215 + 300 = 515", "f": ["215 + 46 = 261", "215 + 6 = 221", "515 + 346 = 861"], "tipp": "Erst die Hunderter von 346 dazu: 215 + 300 = 515.", "id": "halb13"},
+  {"t": "halb", "q": "Natalia rechnet 117 + 143 und nimmt zuerst die Hunderter dazu. Wie lautet ihr erster Schritt?", "a": "117 + 100 = 217", "f": ["117 + 43 = 160", "117 + 3 = 120", "217 + 143 = 360"], "tipp": "Erst die Hunderter von 143 dazu: 117 + 100 = 217.", "id": "halb14"},
+  {"t": "halb", "q": "Natalia rechnet 729 + 153 und nimmt zuerst die Hunderter dazu. Wie lautet ihr erster Schritt?", "a": "729 + 100 = 829", "f": ["729 + 53 = 782", "729 + 3 = 732", "829 + 153 = 982"], "tipp": "Erst die Hunderter von 153 dazu: 729 + 100 = 829.", "id": "halb15"},
+  {"t": "halb", "q": "Natalia rechnet 452 + 229 und nimmt zuerst die Hunderter dazu. Wie lautet ihr erster Schritt?", "a": "452 + 200 = 652", "f": ["452 + 29 = 481", "452 + 9 = 461", "652 + 229 = 881"], "tipp": "Erst die Hunderter von 229 dazu: 452 + 200 = 652.", "id": "halb16"},
+  {"t": "halb", "q": "Natalia rechnet 288 + 242 und nimmt zuerst die Hunderter dazu. Wie lautet ihr erster Schritt?", "a": "288 + 200 = 488", "f": ["288 + 42 = 330", "288 + 2 = 290", "488 + 242 = 730"], "tipp": "Erst die Hunderter von 242 dazu: 288 + 200 = 488.", "id": "halb17"},
+  {"t": "halb", "q": "Natalia rechnet 376 + 416 und nimmt zuerst die Hunderter dazu. Wie lautet ihr erster Schritt?", "a": "376 + 400 = 776", "f": ["376 + 16 = 392", "376 + 6 = 382", "776 + 416 = 1192"], "tipp": "Erst die Hunderter von 416 dazu: 376 + 400 = 776.", "id": "halb18"},
+  {"t": "halb", "q": "215 + 346: Natalia rechnet 215 + 300 = 515. Was kommt danach?", "a": "515 + 40 = 555", "f": ["515 + 6 = 521", "515 + 346 = 861", "515 + 4 = 519"], "tipp": "Erst die Hunderter, dann die Zehner (+ 40), dann die Einer (+ 6).", "id": "halb19"},
+  {"t": "halb", "q": "Timo rechnet 215 + 346 so: 200 + 300 = 500, 10 + 40 = 50, 5 + 6 = 11. Wie geht es weiter?", "a": "500 + 50 + 11 = 561", "f": ["500 + 50 + 11 = 551", "500 + 50 + 11 = 5011", "500 + 50 + 11 = 660"], "tipp": "Hunderter plus Hunderter, Zehner plus Zehner, Einer plus Einer – am Ende alles zusammenrechnen: 561.", "id": "halb20"},
+  {"t": "halb", "q": "Momo rechnet 215 + 346 so: 215 + 5 + 1 = 221. Was ist ihr Trick?", "a": "Sie rechnet erst die Einer dazu und nutzt Partnerzahlen", "f": ["Sie rechnet erst die Hunderter dazu", "Sie zeichnet einen Rechenstrich", "Sie rechnet alles schriftlich"], "tipp": "Erst 215 + 5 = 220 (Partnerzahl zur 10-er-Zahl), dann + 1; danach die Zehner und Hunderter.", "id": "halb21"},
+  {"t": "halb", "q": "Lisa rechnet 215 + 346 am Rechenstrich. Was zeichnet sie?", "a": "Sprünge von + 300, + 40 und + 6", "f": ["Sprünge von + 3, + 4 und + 6", "Sprünge von − 300, − 40, − 6", "Nur einen Sprung von + 561"], "tipp": "215 → 515 → 555 → 561.", "id": "halb22"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 634 − 217 = ?", "a": "417", "f": ["427", "407", "517"], "tipp": "634 − 200 = 434; − 10 = 424; − 7 = 417.", "id": "halb23"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 927 − 219 = ?", "a": "708", "f": ["718", "698", "808"], "tipp": "927 − 200 = 727; − 10 = 717; − 9 = 708.", "id": "halb24"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 468 − 273 = ?", "a": "195", "f": ["205", "185", "295"], "tipp": "468 − 200 = 268; − 70 = 198; − 3 = 195.", "id": "halb25"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 613 − 536 = ?", "a": "77", "f": ["87", "67", "177"], "tipp": "613 − 500 = 113; − 30 = 83; − 6 = 77.", "id": "halb26"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 598 − 374 = ?", "a": "224", "f": ["234", "214", "324"], "tipp": "598 − 300 = 298; − 70 = 228; − 4 = 224.", "id": "halb27"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 732 − 198 = ?", "a": "534", "f": ["544", "524", "634"], "tipp": "732 − 100 = 632; − 90 = 542; − 8 = 534.", "id": "halb28"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 270 − 128 = ?", "a": "142", "f": ["152", "132", "242"], "tipp": "270 − 100 = 170; − 20 = 150; − 8 = 142.", "id": "halb29"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 931 − 617 = ?", "a": "314", "f": ["324", "304", "414"], "tipp": "931 − 600 = 331; − 10 = 321; − 7 = 314.", "id": "halb30"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 765 − 287 = ?", "a": "478", "f": ["488", "468", "578"], "tipp": "765 − 200 = 565; − 80 = 485; − 7 = 478.", "id": "halb31"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 845 − 362 = ?", "a": "483", "f": ["493", "473", "583"], "tipp": "845 − 300 = 545; − 60 = 485; − 2 = 483.", "id": "halb32"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 756 − 238 = ?", "a": "518", "f": ["528", "508", "618"], "tipp": "756 − 200 = 556; − 30 = 526; − 8 = 518.", "id": "halb33"},
+  {"t": "halb", "q": "Rechne halbschriftlich: 503 − 247 = ?", "a": "256", "f": ["266", "246", "356"], "tipp": "503 − 200 = 303; − 40 = 263; − 7 = 256.", "id": "halb34"},
+  {"t": "halb", "q": "Natalia rechnet 634 − 217. Was ist ihr erster Schritt (Hunderter zuerst)?", "a": "634 − 200 = 434", "f": ["634 − 17 = 617", "634 − 7 = 627", "634 − 217 = 427"], "tipp": "Erst die Hunderter von 217 wegnehmen: 634 − 200 = 434.", "id": "halb35"},
+  {"t": "halb", "q": "Natalia rechnet 927 − 219. Was ist ihr erster Schritt (Hunderter zuerst)?", "a": "927 − 200 = 727", "f": ["927 − 19 = 908", "927 − 9 = 918", "927 − 219 = 718"], "tipp": "Erst die Hunderter von 219 wegnehmen: 927 − 200 = 727.", "id": "halb36"},
+  {"t": "halb", "q": "Natalia rechnet 468 − 273. Was ist ihr erster Schritt (Hunderter zuerst)?", "a": "468 − 200 = 268", "f": ["468 − 73 = 395", "468 − 3 = 465", "468 − 273 = 205"], "tipp": "Erst die Hunderter von 273 wegnehmen: 468 − 200 = 268.", "id": "halb37"},
+  {"t": "halb", "q": "Natalia rechnet 613 − 536. Was ist ihr erster Schritt (Hunderter zuerst)?", "a": "613 − 500 = 113", "f": ["613 − 36 = 577", "613 − 6 = 607", "613 − 536 = 87"], "tipp": "Erst die Hunderter von 536 wegnehmen: 613 − 500 = 113.", "id": "halb38"},
+  {"t": "halb", "q": "Natalia rechnet 598 − 374. Was ist ihr erster Schritt (Hunderter zuerst)?", "a": "598 − 300 = 298", "f": ["598 − 74 = 524", "598 − 4 = 594", "598 − 374 = 234"], "tipp": "Erst die Hunderter von 374 wegnehmen: 598 − 300 = 298.", "id": "halb39"},
+  {"t": "halb", "q": "Natalia rechnet 732 − 198. Was ist ihr erster Schritt (Hunderter zuerst)?", "a": "732 − 100 = 632", "f": ["732 − 98 = 634", "732 − 8 = 724", "732 − 198 = 544"], "tipp": "Erst die Hunderter von 198 wegnehmen: 732 − 100 = 632.", "id": "halb40"},
+  {"t": "halb", "q": "Timo rechnet 634 − 217 mit 600 − 200 = 400, 30 − 10 = 20, 4 − 7 …. Was ist das Problem?", "a": "4 − 7 geht nicht, weil der Einer zu klein ist", "f": ["30 − 10 ist falsch", "600 − 200 ist falsch", "Man darf nicht in Hunderter zerlegen"], "tipp": "Bei 4 − 7 fehlt etwas. Dann rechnet man besser Schritt für Schritt (erst Hunderter weg, dann Zehner, dann Einer) oder zerlegt die Einer.", "id": "halb41"},
+  {"t": "halb", "q": "Momo rechnet 634 − 217 und zerlegt die Einer: 634 − 4 = 630, danach − 3 = 627. Warum macht sie das?", "a": "Weil man 7 in 4 und 3 zerlegt und so über die volle 10 kommt", "f": ["Weil 7 eine Primzahl ist", "Weil sie 634 in 600 und 34 zerlegt", "Weil man Einer nie direkt abziehen darf"], "tipp": "7 = 4 + 3. Erst − 4 bis zur vollen 630, dann − 3 = 627.", "id": "halb42"},
+  {"t": "halb", "q": "634 − 217: Natalia rechnet 634 − 200 = 434, dann − 10 = 424. Wie geht es weiter?", "a": "424 − 7 = 417", "f": ["424 − 17 = 407", "424 + 7 = 431", "434 − 7 = 427"], "tipp": "Erst die Hunderter, dann die Zehner, dann die Einer weg: 417.", "id": "halb43"},
+  {"t": "halb", "q": "Lisa zeichnet bei 634 − 217 einen Rechenstrich. Welche Sprünge sind richtig?", "a": "− 200, − 10, − 7", "f": ["+ 200, + 10, + 7", "− 20, − 1, − 7", "− 217 in einem Sprung nach 434"], "tipp": "634 → 434 → 424 → 417.", "id": "halb44"},
+  {"t": "halb", "q": "Was bedeutet »halbschriftlich rechnen«?", "a": "In Schritten rechnen und die Zwischenergebnisse aufschreiben", "f": ["Nur im Kopf rechnen, ohne etwas aufzuschreiben", "Die Zahlen untereinander schreiben (schriftlich)", "Nur die halbe Aufgabe rechnen"], "tipp": "Man zerlegt die Aufgabe in kleine Schritte und schreibt diese auf.", "id": "halb45"},
+  {"t": "ergaenzen", "q": "700 + ? = 1000", "a": "300", "f": ["310", "290", "400"], "tipp": "Von 700 bis 1000: erst zum nächsten Hunderter, dann zum Tausender – zusammen 300.", "id": "ergaenzen1"},
+  {"t": "ergaenzen", "q": "200 + ? = 1000", "a": "800", "f": ["810", "790", "900"], "tipp": "Von 200 bis 1000: erst zum nächsten Hunderter, dann zum Tausender – zusammen 800.", "id": "ergaenzen2"},
+  {"t": "ergaenzen", "q": "340 + ? = 1000", "a": "660", "f": ["670", "650", "760"], "tipp": "Von 340 bis 1000: erst zum nächsten Hunderter, dann zum Tausender – zusammen 660.", "id": "ergaenzen3"},
+  {"t": "ergaenzen", "q": "610 + ? = 1000", "a": "390", "f": ["400", "380", "490"], "tipp": "Von 610 bis 1000: erst zum nächsten Hunderter, dann zum Tausender – zusammen 390.", "id": "ergaenzen4"},
+  {"t": "ergaenzen", "q": "450 + ? = 1000", "a": "550", "f": ["560", "540", "650"], "tipp": "Von 450 bis 1000: erst zum nächsten Hunderter, dann zum Tausender – zusammen 550.", "id": "ergaenzen5"},
+  {"t": "ergaenzen", "q": "880 + ? = 1000", "a": "120", "f": ["130", "110", "220"], "tipp": "Von 880 bis 1000: erst zum nächsten Hunderter, dann zum Tausender – zusammen 120.", "id": "ergaenzen6"},
+  {"t": "ergaenzen", "q": "150 + ? = 1000", "a": "850", "f": ["860", "840", "950"], "tipp": "Von 150 bis 1000: erst zum nächsten Hunderter, dann zum Tausender – zusammen 850.", "id": "ergaenzen7"},
+  {"t": "ergaenzen", "q": "920 + ? = 1000", "a": "80", "f": ["90", "70", "180"], "tipp": "Von 920 bis 1000: erst zum nächsten Hunderter, dann zum Tausender – zusammen 80.", "id": "ergaenzen8"},
+  {"t": "ergaenzen", "q": "230 + ? = 1000", "a": "770", "f": ["780", "760", "870"], "tipp": "Von 230 bis 1000: erst zum nächsten Hunderter, dann zum Tausender – zusammen 770.", "id": "ergaenzen9"},
+  {"t": "ergaenzen", "q": "560 + ? = 1000", "a": "440", "f": ["450", "430", "540"], "tipp": "Von 560 bis 1000: erst zum nächsten Hunderter, dann zum Tausender – zusammen 440.", "id": "ergaenzen10"},
+  {"t": "ergaenzen", "q": "790 + ? = 1000", "a": "210", "f": ["220", "200", "310"], "tipp": "Von 790 bis 1000: erst zum nächsten Hunderter, dann zum Tausender – zusammen 210.", "id": "ergaenzen11"},
+  {"t": "ergaenzen", "q": "125 + ? = 1000", "a": "875", "f": ["885", "865", "975"], "tipp": "Von 125 bis 1000: erst zum nächsten Hunderter, dann zum Tausender – zusammen 875.", "id": "ergaenzen12"},
+  {"t": "ergaenzen", "q": "375 + ? = 1000", "a": "625", "f": ["635", "615", "725"], "tipp": "Von 375 bis 1000: erst zum nächsten Hunderter, dann zum Tausender – zusammen 625.", "id": "ergaenzen13"},
+  {"t": "ergaenzen", "q": "845 + ? = 1000", "a": "155", "f": ["165", "145", "255"], "tipp": "Von 845 bis 1000: erst zum nächsten Hunderter, dann zum Tausender – zusammen 155.", "id": "ergaenzen14"},
+  {"t": "ergaenzen", "q": "Welche Aufgabe hat das Ergebnis 1000?", "a": "715 + 285", "f": ["882 + 116", "157 + 743", "647 + 343"], "tipp": "715 + 285 = 1000. Die Einer und Zehner ergeben zusammen genau 100, die Hunderter ergänzen sich zu 900.", "id": "ergaenzen15"},
+  {"t": "ergaenzen", "q": "Welche Aufgabe hat das Ergebnis 1000?", "a": "416 + 584", "f": ["882 + 116", "647 + 343", "381 + 719"], "tipp": "416 + 584 = 1000. Die Einer und Zehner ergeben zusammen genau 100, die Hunderter ergänzen sich zu 900.", "id": "ergaenzen16"},
+  {"t": "ergaenzen", "q": "Welche Aufgabe hat das Ergebnis 1000?", "a": "901 + 99", "f": ["647 + 343", "882 + 116", "423 + 477"], "tipp": "901 + 99 = 1000. Die Einer und Zehner ergeben zusammen genau 100, die Hunderter ergänzen sich zu 900.", "id": "ergaenzen17"},
+  {"t": "ergaenzen", "q": "Welche Aufgabe hat das Ergebnis 1000?", "a": "248 + 752", "f": ["157 + 743", "423 + 477", "555 + 454"], "tipp": "248 + 752 = 1000. Die Einer und Zehner ergeben zusammen genau 100, die Hunderter ergänzen sich zu 900.", "id": "ergaenzen18"},
+  {"t": "ergaenzen", "q": "Welche Aufgabe hat das Ergebnis 1000?", "a": "617 + 383", "f": ["555 + 454", "423 + 477", "882 + 116"], "tipp": "617 + 383 = 1000. Die Einer und Zehner ergeben zusammen genau 100, die Hunderter ergänzen sich zu 900.", "id": "ergaenzen19"},
+  {"t": "ergaenzen", "q": "Bei welcher Aufgabe ist das Ergebnis kleiner als 500?", "a": "854 − 452", "f": ["803 − 207", "779 − 178", "917 − 221"], "tipp": "854 − 452 = 402 und das ist kleiner als 500.", "id": "ergaenzen20"},
+  {"t": "ergaenzen", "q": "Bei welcher Aufgabe ist das Ergebnis kleiner als 500?", "a": "812 − 315", "f": ["917 − 221", "805 − 276", "743 − 109"], "tipp": "812 − 315 = 497 und das ist kleiner als 500.", "id": "ergaenzen21"},
+  {"t": "ergaenzen", "q": "Bei welcher Aufgabe ist das Ergebnis kleiner als 500?", "a": "934 − 449", "f": ["598 − 79", "743 − 109", "917 − 221"], "tipp": "934 − 449 = 485 und das ist kleiner als 500.", "id": "ergaenzen22"},
+  {"t": "ergaenzen", "q": "Bei welcher Aufgabe ist das Ergebnis kleiner als 500?", "a": "247 − 158", "f": ["652 − 68", "598 − 79", "743 − 109"], "tipp": "247 − 158 = 89 und das ist kleiner als 500.", "id": "ergaenzen23"},
+  {"t": "ergaenzen", "q": "Bei welcher Aufgabe ist das Ergebnis kleiner als 500?", "a": "721 − 368", "f": ["779 − 178", "803 − 207", "805 − 276"], "tipp": "721 − 368 = 353 und das ist kleiner als 500.", "id": "ergaenzen24"},
+  {"t": "ergaenzen", "q": "Warum ist 901 + 99 genau 1000?", "a": "Weil 1 + 99 = 100 und 900 + 100 = 1000", "f": ["Weil 901 und 99 beide fast 1000 sind", "Weil 9 + 9 = 18", "Das stimmt nicht, es sind 1100"], "tipp": "Partnerzahlen: 99 + 1 = 100, dann 900 + 100 = 1000.", "id": "ergaenzen25"},
+  {"t": "paeckchen", "q": "Päckchen: 495 + 237, 475 + 247, 455 + 257. Wie heißt die nächste Aufgabe?", "a": "435 + 267", "f": ["415 + 277", "435 + 277", "455 + 257"], "tipp": "Die 1. Zahl wird immer um 20 kleiner, die 2. Zahl um 10 größer. Also kommt 435 + 267.", "id": "paeckchen1"},
+  {"t": "paeckchen", "q": "Päckchen: 495 + 237, 475 + 247, 455 + 257. Was passiert mit dem Ergebnis?", "a": "Das Ergebnis wird immer um 10 kleiner", "f": ["Das Ergebnis wird immer um 10 größer", "Das Ergebnis bleibt gleich", "Das Ergebnis wird immer um 20 kleiner"], "tipp": "Wenn die 1. Zahl immer um 20 kleiner wird und die 2. Zahl immer um 10 größer wird, dann ändert sich das Ergebnis um 10 (kleiner). Rechne die ersten zwei Aufgaben aus und vergleiche.", "id": "paeckchen2"},
+  {"t": "paeckchen", "q": "Päckchen: 386 + 277, 366 + 267, 346 + 257. Wie heißt die nächste Aufgabe?", "a": "326 + 247", "f": ["306 + 237", "326 + 237", "346 + 257"], "tipp": "Die 1. Zahl wird immer um 20 kleiner, die 2. Zahl um 10 kleiner. Also kommt 326 + 247.", "id": "paeckchen3"},
+  {"t": "paeckchen", "q": "Päckchen: 386 + 277, 366 + 267, 346 + 257. Was passiert mit dem Ergebnis?", "a": "Das Ergebnis wird immer um 30 kleiner", "f": ["Das Ergebnis wird immer um 30 größer", "Das Ergebnis bleibt gleich", "Das Ergebnis wird immer um 40 kleiner"], "tipp": "Wenn die 1. Zahl immer um 20 kleiner wird und die 2. Zahl immer um 10 kleiner wird, dann ändert sich das Ergebnis um 30 (kleiner). Rechne die ersten zwei Aufgaben aus und vergleiche.", "id": "paeckchen4"},
+  {"t": "paeckchen", "q": "Päckchen: 473 + 219, 463 + 239, 453 + 259. Wie heißt die nächste Aufgabe?", "a": "443 + 279", "f": ["433 + 299", "443 + 289", "453 + 259"], "tipp": "Die 1. Zahl wird immer um 10 kleiner, die 2. Zahl um 20 größer. Also kommt 443 + 279.", "id": "paeckchen5"},
+  {"t": "paeckchen", "q": "Päckchen: 473 + 219, 463 + 239, 453 + 259. Was passiert mit dem Ergebnis?", "a": "Das Ergebnis wird immer um 10 größer", "f": ["Das Ergebnis wird immer um 10 kleiner", "Das Ergebnis bleibt gleich", "Das Ergebnis wird immer um 20 größer"], "tipp": "Wenn die 1. Zahl immer um 10 kleiner wird und die 2. Zahl immer um 20 größer wird, dann ändert sich das Ergebnis um 10 (größer). Rechne die ersten zwei Aufgaben aus und vergleiche.", "id": "paeckchen6"},
+  {"t": "paeckchen", "q": "Päckchen: 651 + 105, 641 + 125, 631 + 145. Wie heißt die nächste Aufgabe?", "a": "621 + 165", "f": ["611 + 185", "621 + 175", "631 + 145"], "tipp": "Die 1. Zahl wird immer um 10 kleiner, die 2. Zahl um 20 größer. Also kommt 621 + 165.", "id": "paeckchen7"},
+  {"t": "paeckchen", "q": "Päckchen: 651 + 105, 641 + 125, 631 + 145. Was passiert mit dem Ergebnis?", "a": "Das Ergebnis wird immer um 10 größer", "f": ["Das Ergebnis wird immer um 10 kleiner", "Das Ergebnis bleibt gleich", "Das Ergebnis wird immer um 20 größer"], "tipp": "Wenn die 1. Zahl immer um 10 kleiner wird und die 2. Zahl immer um 20 größer wird, dann ändert sich das Ergebnis um 10 (größer). Rechne die ersten zwei Aufgaben aus und vergleiche.", "id": "paeckchen8"},
+  {"t": "paeckchen", "q": "Päckchen: 863 − 127, 853 − 137, 843 − 147. Wie heißt die nächste Aufgabe?", "a": "833 − 157", "f": ["823 − 167", "833 − 167", "843 − 147"], "tipp": "Die 1. Zahl wird immer um 10 kleiner, die 2. Zahl um 10 größer. Also kommt 833 − 157.", "id": "paeckchen9"},
+  {"t": "paeckchen", "q": "Päckchen: 863 − 127, 853 − 137, 843 − 147. Was passiert mit dem Ergebnis?", "a": "Das Ergebnis wird immer um 20 kleiner", "f": ["Das Ergebnis wird immer um 20 größer", "Das Ergebnis bleibt gleich", "Das Ergebnis wird immer um 30 kleiner"], "tipp": "Wenn die 1. Zahl immer um 10 kleiner wird und die 2. Zahl immer um 10 größer wird, dann ändert sich das Ergebnis um 20 (kleiner). Rechne die ersten zwei Aufgaben aus und vergleiche.", "id": "paeckchen10"},
+  {"t": "paeckchen", "q": "Päckchen: 314 − 168, 334 − 158, 354 − 148. Wie heißt die nächste Aufgabe?", "a": "374 − 138", "f": ["394 − 128", "374 − 128", "354 − 148"], "tipp": "Die 1. Zahl wird immer um 20 größer, die 2. Zahl um 10 kleiner. Also kommt 374 − 138.", "id": "paeckchen11"},
+  {"t": "paeckchen", "q": "Päckchen: 314 − 168, 334 − 158, 354 − 148. Was passiert mit dem Ergebnis?", "a": "Das Ergebnis wird immer um 30 größer", "f": ["Das Ergebnis wird immer um 30 kleiner", "Das Ergebnis bleibt gleich", "Das Ergebnis wird immer um 40 größer"], "tipp": "Wenn die 1. Zahl immer um 20 größer wird und die 2. Zahl immer um 10 kleiner wird, dann ändert sich das Ergebnis um 30 (größer). Rechne die ersten zwei Aufgaben aus und vergleiche.", "id": "paeckchen12"},
+  {"t": "paeckchen", "q": "Päckchen: 506 − 299, 516 − 279, 526 − 259. Wie heißt die nächste Aufgabe?", "a": "536 − 239", "f": ["546 − 219", "536 − 229", "526 − 259"], "tipp": "Die 1. Zahl wird immer um 10 größer, die 2. Zahl um 20 kleiner. Also kommt 536 − 239.", "id": "paeckchen13"},
+  {"t": "paeckchen", "q": "Päckchen: 506 − 299, 516 − 279, 526 − 259. Was passiert mit dem Ergebnis?", "a": "Das Ergebnis wird immer um 30 größer", "f": ["Das Ergebnis wird immer um 30 kleiner", "Das Ergebnis bleibt gleich", "Das Ergebnis wird immer um 40 größer"], "tipp": "Wenn die 1. Zahl immer um 10 größer wird und die 2. Zahl immer um 20 kleiner wird, dann ändert sich das Ergebnis um 30 (größer). Rechne die ersten zwei Aufgaben aus und vergleiche.", "id": "paeckchen14"},
+  {"t": "paeckchen", "q": "Päckchen: 827 − 358, 837 − 368, 847 − 378. Wie heißt die nächste Aufgabe?", "a": "857 − 388", "f": ["867 − 398", "857 − 398", "847 − 378"], "tipp": "Die 1. Zahl wird immer um 10 größer, die 2. Zahl um 10 größer. Also kommt 857 − 388.", "id": "paeckchen15"},
+  {"t": "paeckchen", "q": "Päckchen: 827 − 358, 837 − 368, 847 − 378. Was passiert mit dem Ergebnis?", "a": "Das Ergebnis bleibt gleich", "f": ["Das Ergebnis wird immer um 10 größer", "Das Ergebnis wird immer um 10 kleiner", "Das Ergebnis wird immer um 20 größer"], "tipp": "Wenn die 1. Zahl immer um 10 größer wird und die 2. Zahl immer um 10 größer wird, dann ändert sich das Ergebnis um 0 (gleich). Rechne die ersten zwei Aufgaben aus und vergleiche.", "id": "paeckchen16"},
+  {"t": "paeckchen", "q": "Wenn die 1. Zahl immer um 10 kleiner und die 2. Zahl immer um 20 größer wird (Plus-Aufgabe), dann wird das Ergebnis immer um … größer.", "a": "10", "f": ["30", "20", "0"], "tipp": "−10 und +20: zusammen +10.", "id": "paeckchen17"},
+  {"t": "paeckchen", "q": "Plus-Aufgabe: Die 1. Zahl wird immer um 20 kleiner und die 2. Zahl immer um 10 kleiner. Das Ergebnis wird immer um … kleiner.", "a": "30", "f": ["10", "20", "10 größer"], "tipp": "−20 und −10: zusammen −30.", "id": "paeckchen18"},
+  {"t": "paeckchen", "q": "Plus-Aufgabe: Die 1. Zahl wird um 20 kleiner und die 2. um 10 größer. Das Ergebnis wird um … kleiner.", "a": "10", "f": ["30", "20", "0"], "tipp": "−20 + 10 = −10.", "id": "paeckchen19"},
+  {"t": "paeckchen", "q": "Minus-Aufgabe: Die 1. Zahl wird immer um 10 kleiner und die 2. Zahl immer um 10 größer. Das Ergebnis wird immer um … kleiner.", "a": "20", "f": ["10", "0", "30"], "tipp": "Wer von etwas Kleinerem etwas Größeres wegnimmt, bekommt 10 + 10 = 20 weniger.", "id": "paeckchen20"},
+  {"t": "paeckchen", "q": "Minus-Aufgabe: Die 1. Zahl wird immer um 10 größer und die 2. um 20 kleiner. Das Ergebnis wird immer um … größer.", "a": "30", "f": ["10", "20", "10 kleiner"], "tipp": "+10 und weniger wegnehmen (−20): zusammen +30.", "id": "paeckchen21"},
+  {"t": "paeckchen", "q": "Minus-Aufgabe: Die 1. Zahl wird immer um 20 größer und die 2. um 10 kleiner. Das Ergebnis wird immer um … größer.", "a": "30", "f": ["10", "20", "10 kleiner"], "tipp": "+20 und 10 weniger wegnehmen: +30.", "id": "paeckchen22"},
+  {"t": "paeckchen", "q": "Welches Päckchen passt? Die 1. Zahl wird immer um 50 größer, die 2. um 50 kleiner (Plus-Aufgabe). Das Ergebnis bleibt gleich.", "a": "300 + 400, 350 + 350, 400 + 300", "f": ["300 + 400, 350 + 450, 400 + 500", "300 + 400, 250 + 350, 200 + 300", "300 + 400, 350 + 400, 400 + 400"], "tipp": "Bei jeder Aufgabe ist die Summe 700.", "id": "paeckchen23"},
+  {"t": "paeckchen", "q": "Welches Päckchen passt? Die 1. Zahl wird immer um 30 größer und die 2. Zahl um 30 größer (Minus-Aufgabe). Das Ergebnis bleibt gleich.", "a": "500 − 200, 530 − 230, 560 − 260", "f": ["500 − 200, 530 − 200, 560 − 200", "500 − 200, 470 − 230, 440 − 260", "500 − 200, 530 − 170, 560 − 140"], "tipp": "Der Unterschied bleibt immer 300.", "id": "paeckchen24"},
+  {"t": "paeckchen", "q": "Warum bleibt bei 500 − 200, 530 − 230, 560 − 260 das Ergebnis gleich?", "a": "Beide Zahlen werden um gleich viel größer", "f": ["Beide Zahlen werden um gleich viel kleiner", "Nur die 1. Zahl ändert sich", "Das ist Zufall"], "tipp": "Wenn beide Zahlen gleich viel größer werden, bleibt der Abstand (das Ergebnis) gleich.", "id": "paeckchen25"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 329 + 153  ○  480", "a": ">", "f": ["<", "="], "tipp": "329 + 153 = 482 und 480 = 480. Also 482 > 480. (Das spitze Ende zeigt zur kleineren Zahl.)", "id": "vergleich1"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 261 + 416  ○  677", "a": "=", "f": ["<", ">"], "tipp": "261 + 416 = 677 und 677 = 677. Also 677 = 677.", "id": "vergleich2"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 338 + 335  ○  671", "a": ">", "f": ["<", "="], "tipp": "338 + 335 = 673 und 671 = 671. Also 673 > 671. (Das spitze Ende zeigt zur kleineren Zahl.)", "id": "vergleich3"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 577 + 133  ○  720", "a": "<", "f": [">", "="], "tipp": "577 + 133 = 710 und 720 = 720. Also 710 < 720. (Das spitze Ende zeigt zur kleineren Zahl.)", "id": "vergleich4"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 1000  ○  889 + 111", "a": "=", "f": ["<", ">"], "tipp": "1000 = 1000 und 889 + 111 = 1000. Also 1000 = 1000.", "id": "vergleich5"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 787  ○  249 + 528", "a": ">", "f": ["<", "="], "tipp": "787 = 787 und 249 + 528 = 777. Also 787 > 777. (Das spitze Ende zeigt zur kleineren Zahl.)", "id": "vergleich6"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 783  ○  418 + 365", "a": "=", "f": ["<", ">"], "tipp": "783 = 783 und 418 + 365 = 783. Also 783 = 783.", "id": "vergleich7"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 950  ○  183 + 777", "a": "<", "f": [">", "="], "tipp": "950 = 950 und 183 + 777 = 960. Also 950 < 960. (Das spitze Ende zeigt zur kleineren Zahl.)", "id": "vergleich8"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 632 − 448  ○  206", "a": "<", "f": [">", "="], "tipp": "632 − 448 = 184 und 206 = 206. Also 184 < 206. (Das spitze Ende zeigt zur kleineren Zahl.)", "id": "vergleich9"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 999 − 777  ○  311", "a": "<", "f": [">", "="], "tipp": "999 − 777 = 222 und 311 = 311. Also 222 < 311. (Das spitze Ende zeigt zur kleineren Zahl.)", "id": "vergleich10"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 481 − 96  ○  385", "a": "=", "f": ["<", ">"], "tipp": "481 − 96 = 385 und 385 = 385. Also 385 = 385.", "id": "vergleich11"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 507 − 219  ○  291", "a": "<", "f": [">", "="], "tipp": "507 − 219 = 288 und 291 = 291. Also 288 < 291. (Das spitze Ende zeigt zur kleineren Zahl.)", "id": "vergleich12"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 219  ○  857 − 628", "a": "<", "f": [">", "="], "tipp": "219 = 219 und 857 − 628 = 229. Also 219 < 229. (Das spitze Ende zeigt zur kleineren Zahl.)", "id": "vergleich13"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 163  ○  372 − 209", "a": "=", "f": ["<", ">"], "tipp": "163 = 163 und 372 − 209 = 163. Also 163 = 163.", "id": "vergleich14"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 120  ○  215 − 88", "a": "<", "f": [">", "="], "tipp": "120 = 120 und 215 − 88 = 127. Also 120 < 127. (Das spitze Ende zeigt zur kleineren Zahl.)", "id": "vergleich15"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 79  ○  634 − 555", "a": "=", "f": ["<", ">"], "tipp": "79 = 79 und 634 − 555 = 79. Also 79 = 79.", "id": "vergleich16"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 422 + 219  ○  642", "a": "<", "f": [">", "="], "tipp": "422 + 219 = 641 und 642 = 642. Also 641 < 642. (Das spitze Ende zeigt zur kleineren Zahl.)", "id": "vergleich17"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 117 + 673  ○  790", "a": "=", "f": ["<", ">"], "tipp": "117 + 673 = 790 und 790 = 790. Also 790 = 790.", "id": "vergleich18"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 503 − 312  ○  190", "a": ">", "f": ["<", "="], "tipp": "503 − 312 = 191 und 190 = 190. Also 191 > 190. (Das spitze Ende zeigt zur kleineren Zahl.)", "id": "vergleich19"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 999 − 444  ○  556", "a": "<", "f": [">", "="], "tipp": "999 − 444 = 555 und 556 = 556. Also 555 < 556. (Das spitze Ende zeigt zur kleineren Zahl.)", "id": "vergleich20"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 871  ○  743 + 129", "a": "<", "f": [">", "="], "tipp": "871 = 871 und 743 + 129 = 872. Also 871 < 872. (Das spitze Ende zeigt zur kleineren Zahl.)", "id": "vergleich21"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 534  ○  279 + 256", "a": "<", "f": [">", "="], "tipp": "534 = 534 und 279 + 256 = 535. Also 534 < 535. (Das spitze Ende zeigt zur kleineren Zahl.)", "id": "vergleich22"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 173  ○  662 − 489", "a": "=", "f": ["<", ">"], "tipp": "173 = 173 und 662 − 489 = 173. Also 173 = 173.", "id": "vergleich23"},
+  {"t": "vergleich", "q": "Setze <, > oder = ein: 356  ○  801 − 444", "a": "<", "f": [">", "="], "tipp": "356 = 356 und 801 − 444 = 357. Also 356 < 357. (Das spitze Ende zeigt zur kleineren Zahl.)", "id": "vergleich24"},
+  {"t": "gauss", "q": "Addiere alle Zahlen von 1 bis 10.", "a": "55", "f": ["65", "45", "110"], "tipp": "Gauß-Trick: 1 + 10 = 11, 2 + 9 = 11 … Es gibt 5 solche Paare: 5 · 11 = 55.", "id": "gauss1"},
+  {"t": "gauss", "q": "Addiere alle Zahlen von 1 bis 20.", "a": "210", "f": ["230", "190", "420"], "tipp": "Gauß-Trick: 1 + 20 = 21, 2 + 19 = 21 … Es gibt 10 solche Paare: 10 · 21 = 210.", "id": "gauss2"},
+  {"t": "gauss", "q": "Addiere alle Zahlen von 1 bis 40.", "a": "820", "f": ["860", "780", "1640"], "tipp": "Gauß-Trick: 1 + 40 = 41, 2 + 39 = 41 … Es gibt 20 solche Paare: 20 · 41 = 820.", "id": "gauss3"},
+  {"t": "gauss", "q": "Addiere alle Zahlen von 1 bis 100.", "a": "5050", "f": ["5150", "4950", "10100"], "tipp": "Gauß-Trick: 1 + 100 = 101, 2 + 99 = 101 … Es gibt 50 solche Paare: 50 · 101 = 5050.", "id": "gauss4"},
+  {"t": "gauss", "q": "Gauß-Trick für 1 bis 10: Welche Paare haben immer dieselbe Summe?", "a": "1 + 10, 2 + 9, 3 + 8, 4 + 7, 5 + 6", "f": ["1 + 2, 3 + 4, 5 + 6, 7 + 8, 9 + 10", "1 + 5, 2 + 6, 3 + 7, 4 + 8, 5 + 9", "1 + 1, 2 + 2, 3 + 3, 4 + 4, 5 + 5"], "tipp": "Erste und letzte Zahl, zweite und vorletzte … Jedes Paar ergibt 11.", "id": "gauss5"},
+  {"t": "gauss", "q": "Wie viele Paare entstehen bei den Zahlen von 1 bis 10?", "a": "5", "f": ["10", "11", "2"], "tipp": "10 Zahlen, immer zwei in einem Paar: 5 Paare.", "id": "gauss6"},
+  {"t": "gauss", "q": "Welche Summe hat jedes Paar bei 1 bis 20 (1 + 20, 2 + 19, …)?", "a": "21", "f": ["20", "22", "19"], "tipp": "1 + 20 = 21, 2 + 19 = 21 …", "id": "gauss7"},
+  {"t": "gauss", "q": "Wie viele Paare gibt es bei 1 bis 20?", "a": "10", "f": ["20", "21", "5"], "tipp": "20 Zahlen, je zwei in einem Paar: 10 Paare.", "id": "gauss8"},
+  {"t": "gauss", "q": "Wie viele Paare gibt es bei 1 bis 100?", "a": "50", "f": ["100", "101", "25"], "tipp": "100 Zahlen, je zwei in einem Paar: 50 Paare.", "id": "gauss9"},
+  {"t": "gauss", "q": "Welche Summe hat jedes Paar bei 1 bis 100?", "a": "101", "f": ["100", "99", "50"], "tipp": "1 + 100 = 101, 2 + 99 = 101 …", "id": "gauss10"},
+  {"t": "gauss", "q": "Wie rechnet man 1 + 2 + 3 + … + 100 nach dem Gauß-Trick?", "a": "50 · 101", "f": ["100 · 101", "100 + 101", "50 + 101"], "tipp": "50 Paare, jedes ergibt 101: 50 · 101 = 5050.", "id": "gauss11"},
+  {"t": "gauss", "q": "Wie rechnet man 1 + 2 + … + 40 nach dem Gauß-Trick?", "a": "20 · 41", "f": ["40 · 41", "20 · 40", "40 + 41"], "tipp": "20 Paare, jedes ergibt 41: 20 · 41 = 820.", "id": "gauss12"},
+  {"t": "gauss", "q": "Warum war die Aufgabe für Carl Friedrich Gauß so schnell lösbar?", "a": "Er fand einen Trick: Paare mit gleicher Summe bilden", "f": ["Er hat alle Zahlen schnell im Kopf addiert", "Er hat im Lehrbuch nachgeschaut", "Er hat nur die Hälfte gerechnet und geraten"], "tipp": "Mit dem Trick (erste + letzte Zahl, zweite + vorletzte, …) muss man nur wenig rechnen.", "id": "gauss13"},
+  {"t": "gauss", "q": "Ist 1 + 2 + … + 100 größer oder kleiner als 1000?", "a": "Größer als 1000 (es sind 5050)", "f": ["Kleiner als 1000", "Genau 1000", "Genau 100"], "tipp": "Die Aufgabe geht über 1000 – im Heft stand: Achtung, es geht über 1000.", "id": "gauss14"},
+  {"t": "baum", "q": "Milan hat Lolli, Bonbon und Radiergummi jeweils in rot, gelb und blau. In jede Tüte kommt von jeder Sache eins. Wie viele Kombinationen gibt es insgesamt?", "a": "27", "f": ["9", "18", "3"], "tipp": "3 Lollis · 3 Bonbons · 3 Radiergummis = 27 Kombinationen. Im Baumdiagramm sind das 27 Enden.", "id": "baum1"},
+  {"t": "baum", "q": "Wie viele Kombinationen gibt es bei Milan mit einem roten Bonbon?", "a": "9", "f": ["3", "27", "6"], "tipp": "Roter Bonbon fest: 3 Lollis · 3 Radiergummis = 9.", "id": "baum2"},
+  {"t": "baum", "q": "Wie viele Kombinationen gibt es mit einem gelben Lolli und einem roten Radiergummi?", "a": "3", "f": ["1", "9", "6"], "tipp": "Lolli und Radiergummi sind festgelegt, nur das Bonbon kann rot, gelb oder blau sein: 3.", "id": "baum3"},
+  {"t": "baum", "q": "Wie viele Kombinationen gibt es mit nur einer Farbe (alles rot, alles gelb oder alles blau)?", "a": "3", "f": ["1", "9", "27"], "tipp": "Lolli, Bonbon und Radiergummi in der gleichen Farbe: rot-rot-rot, gelb-gelb-gelb, blau-blau-blau.", "id": "baum4"},
+  {"t": "baum", "q": "Wie viele Kombinationen gibt es mit einem blauen Lolli?", "a": "9", "f": ["3", "27", "6"], "tipp": "Blauer Lolli fest: 3 Bonbons · 3 Radiergummis = 9.", "id": "baum5"},
+  {"t": "baum", "q": "Was zeigt jedes Ende im Baumdiagramm?", "a": "Genau eine Kombination", "f": ["Eine Farbe", "Alle Kombinationen", "Nur den Lolli"], "tipp": "Jeder Weg von oben nach unten ist eine Kombination.", "id": "baum6"},
+  {"t": "baum", "q": "Im Baumdiagramm steht oben L. Wie viele Äste gehen von jedem L nach unten (rot, gelb, blau)?", "a": "3", "f": ["1", "9", "27"], "tipp": "Zu jedem Lolli gibt es 3 Bonbon-Farben.", "id": "baum7"},
+  {"t": "baum", "q": "Die Kinder bekommen einen Becher, einen Teller und eine Gabel, jeweils in grün, blau und orange. Wie viele Kombinationen gibt es?", "a": "27", "f": ["9", "6", "3"], "tipp": "3 · 3 · 3 = 27.", "id": "baum8"},
+  {"t": "baum", "q": "Becher, Teller und Gabel gibt es in grün, blau, orange. Wie viele Kombinationen gibt es mit einer grünen Gabel?", "a": "9", "f": ["3", "27", "6"], "tipp": "Gabel grün fest: 3 Becher · 3 Teller = 9.", "id": "baum9"},
+  {"t": "baum", "q": "Becher grün, Teller blau: Wie viele Kombinationen gibt es dann noch (Gabel frei)?", "a": "3", "f": ["1", "9", "27"], "tipp": "Nur die Gabel kann noch grün, blau oder orange sein.", "id": "baum10"},
+  {"t": "baum", "q": "Wenn es Becher, Teller und Gabel nur in 2 Farben gäbe: Wie viele Kombinationen?", "a": "8", "f": ["6", "4", "12"], "tipp": "2 · 2 · 2 = 8.", "id": "baum11"},
+  {"t": "baum", "q": "Wozu ist ein Baumdiagramm gut?", "a": "Man sieht alle Kombinationen übersichtlich und vergisst keine", "f": ["Man rechnet damit Plus-Aufgaben", "Man misst damit Längen", "Man zeichnet damit Zahlenstrahlen"], "tipp": "Das Baumdiagramm ordnet alle Möglichkeiten Ast für Ast.", "id": "baum12"},
+  {"t": "wuerfel", "q": "Du würfelst mit 2 Würfeln. Wie viele Kombinationen gibt es für die Summe 2?", "a": "1", "f": ["2", "3", "36"], "tipp": "Für die Summe 2 gibt es 1 Kombination.", "id": "wuerfel1"},
+  {"t": "wuerfel", "q": "Du würfelst mit 2 Würfeln. Wie viele Kombinationen gibt es für die Summe 3?", "a": "2", "f": ["3", "1", "4"], "tipp": "Für die Summe 3 gibt es 2 Kombinationen.", "id": "wuerfel2"},
+  {"t": "wuerfel", "q": "Du würfelst mit 2 Würfeln. Wie viele Kombinationen gibt es für die Summe 4?", "a": "3", "f": ["4", "2", "5"], "tipp": "Für die Summe 4 gibt es 3 Kombinationen.", "id": "wuerfel3"},
+  {"t": "wuerfel", "q": "Du würfelst mit 2 Würfeln. Wie viele Kombinationen gibt es für die Summe 5?", "a": "4", "f": ["5", "3", "6"], "tipp": "Für die Summe 5 gibt es 4 Kombinationen.", "id": "wuerfel4"},
+  {"t": "wuerfel", "q": "Du würfelst mit 2 Würfeln. Wie viele Kombinationen gibt es für die Summe 6?", "a": "5", "f": ["6", "4", "7"], "tipp": "Für die Summe 6 gibt es 5 Kombinationen.", "id": "wuerfel5"},
+  {"t": "wuerfel", "q": "Du würfelst mit 2 Würfeln. Wie viele Kombinationen gibt es für die Summe 7?", "a": "6", "f": ["7", "5", "8"], "tipp": "Für die Summe 7 gibt es 6 Kombinationen.", "id": "wuerfel6"},
+  {"t": "wuerfel", "q": "Du würfelst mit 2 Würfeln. Wie viele Kombinationen gibt es für die Summe 8?", "a": "5", "f": ["6", "4", "7"], "tipp": "Für die Summe 8 gibt es 5 Kombinationen.", "id": "wuerfel7"},
+  {"t": "wuerfel", "q": "Du würfelst mit 2 Würfeln. Wie viele Kombinationen gibt es für die Summe 9?", "a": "4", "f": ["5", "3", "6"], "tipp": "Für die Summe 9 gibt es 4 Kombinationen.", "id": "wuerfel8"},
+  {"t": "wuerfel", "q": "Du würfelst mit 2 Würfeln. Wie viele Kombinationen gibt es für die Summe 10?", "a": "3", "f": ["4", "2", "5"], "tipp": "Für die Summe 10 gibt es 3 Kombinationen.", "id": "wuerfel9"},
+  {"t": "wuerfel", "q": "Du würfelst mit 2 Würfeln. Wie viele Kombinationen gibt es für die Summe 11?", "a": "2", "f": ["3", "1", "4"], "tipp": "Für die Summe 11 gibt es 2 Kombinationen.", "id": "wuerfel10"},
+  {"t": "wuerfel", "q": "Du würfelst mit 2 Würfeln. Wie viele Kombinationen gibt es für die Summe 12?", "a": "1", "f": ["2", "3", "36"], "tipp": "Für die Summe 12 gibt es 1 Kombination.", "id": "wuerfel11"},
+  {"t": "wuerfel", "q": "Welche Summe wird mit 2 Würfeln am häufigsten gewürfelt?", "a": "7", "f": ["2", "12", "6"], "tipp": "Für die 7 gibt es die meisten Kombinationen: 6.", "id": "wuerfel12"},
+  {"t": "wuerfel", "q": "Welche Summen werden mit 2 Würfeln am seltensten gewürfelt?", "a": "2 und 12", "f": ["6 und 8", "1 und 13", "7"], "tipp": "Für 2 (1 + 1) und 12 (6 + 6) gibt es nur je 1 Kombination.", "id": "wuerfel13"},
+  {"t": "wuerfel", "q": "Kann man mit 2 Würfeln die Summe 1 würfeln?", "a": "Nein, die kleinste Summe ist 2", "f": ["Ja, mit einer 1 und einer 0", "Ja, aber nur selten", "Ja, ganz oft"], "tipp": "Jeder Würfel zeigt mindestens 1. Die kleinste Summe ist 1 + 1 = 2.", "id": "wuerfel14"},
+  {"t": "wuerfel", "q": "Kann man mit 2 Würfeln die Summe 13 würfeln?", "a": "Nein, die größte Summe ist 12", "f": ["Ja, mit 6 + 7", "Ja, aber nur selten", "Ja, mit 6 + 6 + 1"], "tipp": "6 + 6 = 12 ist das Größte.", "id": "wuerfel15"},
+  {"t": "wuerfel", "q": "Wie viele Kombinationen gibt es insgesamt bei 2 Würfeln?", "a": "36", "f": ["12", "11", "66"], "tipp": "6 · 6 = 36.", "id": "wuerfel16"},
+  {"t": "wuerfel", "q": "Mia gewinnt bei allen ungeraden Summen, Umut bei allen geraden. Ist das Spiel gerecht?", "a": "Ja, beide haben je 18 von 36 Kombinationen", "f": ["Nein, Mia gewinnt öfter", "Nein, Umut gewinnt öfter", "Das kann man nicht sagen"], "tipp": "Gerade Summen: 1 + 3 + 5 + 5 + 3 + 1 = 18. Ungerade Summen: 2 + 4 + 6 + 4 + 2 = 18.", "id": "wuerfel17"},
+  {"t": "wuerfel", "q": "Stimmt der Satz? „Für die Summe 3 gibt es mehr Kombinationen als für die Summe 5.“", "a": "Stimmt nicht", "f": ["Stimmt"], "tipp": "Summe 3: 2 Kombinationen, Summe 5: 4 Kombinationen.", "id": "wuerfel18"},
+  {"t": "wuerfel", "q": "Stimmt der Satz? „Für die Summe 4 und die Summe 10 gibt es gleich viele Kombinationen.“", "a": "Stimmt", "f": ["Stimmt nicht"], "tipp": "Beide haben 3 Kombinationen.", "id": "wuerfel19"},
+  {"t": "wuerfel", "q": "Stimmt der Satz? „Die Summe 11 wird seltener gewürfelt als die Summe 6, weil es weniger Kombinationen für die Summe 11 gibt.“", "a": "Stimmt", "f": ["Stimmt nicht"], "tipp": "Summe 11: 2 Kombinationen, Summe 6: 5 Kombinationen.", "id": "wuerfel20"},
+  {"t": "wuerfel", "q": "Stimmt der Satz? „Die Summe 9 wird häufiger gewürfelt als die Summe 7, weil es mehr Kombinationen für die Summe 9 gibt.“", "a": "Stimmt nicht", "f": ["Stimmt"], "tipp": "Summe 9: 4 Kombinationen, Summe 7: 6 Kombinationen. Die 7 ist häufiger.", "id": "wuerfel21"},
+  {"t": "wuerfel", "q": "Stimmt der Satz? „Die Summe 1 kann nie gewürfelt werden.“", "a": "Stimmt", "f": ["Stimmt nicht"], "tipp": "Die kleinste Summe ist 1 + 1 = 2.", "id": "wuerfel22"},
+  {"t": "wuerfel", "q": "Stimmt der Satz? „Die Summe 2 wird selten gewürfelt, weil es nur eine Kombination für die Summe 2 gibt.“", "a": "Stimmt", "f": ["Stimmt nicht"], "tipp": "Nur 1 + 1 ergibt 2.", "id": "wuerfel23"},
+  {"t": "wuerfel", "q": "Mit einem Würfel eine 7 würfeln – wie oft passiert das?", "a": "nie", "f": ["häufig", "selten", "immer"], "tipp": "Ein Würfel hat nur die Zahlen 1 bis 6.", "id": "wuerfel24"},
+  {"t": "wuerfel", "q": "Mit 2 Würfeln die Summe 7 würfeln – wie oft passiert das im Vergleich?", "a": "häufig", "f": ["nie", "selten", "immer"], "tipp": "Die 7 hat die meisten Kombinationen.", "id": "wuerfel25"},
+  {"t": "wuerfel", "q": "Was macht man mit einer Strichliste beim Würfeln?", "a": "Man macht für jede gewürfelte Zahl einen Strich und zählt später", "f": ["Man schreibt alle Summen als Rechenaufgabe", "Man schreibt nur die höchste Zahl auf", "Man malt den Würfel ab"], "tipp": "Für jeden Wurf ein Strich in die passende Spalte. Am Ende sieht man, was am häufigsten kam.", "id": "wuerfel26"},
+  {"t": "wuerfel", "q": "Das Wort »Summe« bedeutet …", "a": "das Ergebnis einer Plus-Aufgabe", "f": ["das Ergebnis einer Minus-Aufgabe", "die größere Zahl", "der Würfel"], "tipp": "2 + 5 = 7. Die Summe ist 7.", "id": "wuerfel27"},
+  {"t": "preise", "q": "Ein Apfel der Sorte Topaz kostet 0,40 €. Was kosten 5 Äpfel?", "a": "2,00 €", "f": ["2,40 €", "1,60 €", "3,00 €"], "tipp": "5 · 0,40 € = 2,00 €.", "id": "preise1"},
+  {"t": "preise", "q": "Ein Apfel der Sorte Granny Smith kostet 0,30 €. Was kosten 3 Äpfel?", "a": "0,90 €", "f": ["1,20 €", "0,60 €", "1,90 €"], "tipp": "3 · 0,30 € = 0,90 €.", "id": "preise2"},
+  {"t": "preise", "q": "Ein Apfel der Sorte Golden Delicious kostet 0,50 €. Was kosten 4 Äpfel?", "a": "2,00 €", "f": ["2,50 €", "1,50 €", "3,00 €"], "tipp": "4 · 0,50 € = 2,00 €.", "id": "preise3"},
+  {"t": "preise", "q": "Ein Apfel der Sorte Elstar kostet 0,60 €. Was kosten 7 Äpfel?", "a": "4,20 €", "f": ["4,80 €", "3,60 €", "5,20 €"], "tipp": "7 · 0,60 € = 4,20 €.", "id": "preise4"},
+  {"t": "preise", "q": "Ein Apfel der Sorte Topaz kostet 0,40 €. Was kosten 8 Äpfel?", "a": "3,20 €", "f": ["3,60 €", "2,80 €", "4,20 €"], "tipp": "8 · 0,40 € = 3,20 €.", "id": "preise5"},
+  {"t": "preise", "q": "Ein Apfel der Sorte Granny Smith kostet 0,30 €. Was kosten 6 Äpfel?", "a": "1,80 €", "f": ["2,10 €", "1,50 €", "2,80 €"], "tipp": "6 · 0,30 € = 1,80 €.", "id": "preise6"},
+  {"t": "preise", "q": "Lisa hat 2,40 € für Äpfel einer Sorte bezahlt. Welche Sorte kann es NICHT gewesen sein?", "a": "Golden Delicious", "f": ["Topaz", "Granny Smith", "Elstar"], "tipp": "Topaz: 6 · 0,40 € = 2,40 €. Granny: 8 · 0,30 €. Elstar: 4 · 0,60 €. Golden: 4 Äpfel = 2,00 €, 5 Äpfel = 2,50 € – 2,40 € kommt nicht vor.", "id": "preise7"},
+  {"t": "preise", "q": "Wie viele Topaz-Äpfel kann man für 2,40 € kaufen?", "a": "6", "f": ["4", "8", "5"], "tipp": "0,40 · 6 = 2,40.", "id": "preise8"},
+  {"t": "preise", "q": "Wie viele Granny-Smith-Äpfel kann man für 2,40 € kaufen?", "a": "8", "f": ["6", "4", "10"], "tipp": "0,30 · 8 = 2,40.", "id": "preise9"},
+  {"t": "preise", "q": "Wie viele Elstar-Äpfel kann man für 2,40 € kaufen?", "a": "4", "f": ["6", "8", "5"], "tipp": "0,60 · 4 = 2,40.", "id": "preise10"},
+  {"t": "preise", "q": "Lisa hat 8 Äpfel für 2,40 € gekauft. Welche Sorte war es?", "a": "Granny Smith", "f": ["Topaz", "Golden Delicious", "Elstar"], "tipp": "8 · 0,30 € = 2,40 €.", "id": "preise11"},
+  {"t": "preise", "q": "Frau Koch hat 13 Äpfel für 6,50 € gekauft. Welche Sorte war es?", "a": "Golden Delicious", "f": ["Topaz", "Granny Smith", "Elstar"], "tipp": "13 · 0,50 € = 6,50 €.", "id": "preise12"},
+  {"t": "preise", "q": "Umut hat 3 € und kauft nur Granny Smith. Wie viele Äpfel bekommt er?", "a": "10", "f": ["6", "5", "9"], "tipp": "3,00 € : 0,30 € = 10.", "id": "preise13"},
+  {"t": "preise", "q": "Umut hat 3 € und kauft nur Elstar. Wie viele Äpfel bekommt er?", "a": "5", "f": ["6", "10", "4"], "tipp": "5 · 0,60 € = 3,00 €.", "id": "preise14"},
+  {"t": "preise", "q": "Umut hat 3 €. Bei welcher Sorte bekommt er die meisten Äpfel?", "a": "Granny Smith (10 Äpfel)", "f": ["Topaz (7 Äpfel)", "Golden Delicious (6 Äpfel)", "Elstar (5 Äpfel)"], "tipp": "Die günstigste Sorte (0,30 €) bringt die meisten Äpfel: 10.", "id": "preise15"},
+  {"t": "preise", "q": "Umut hat 3 €. Bei welcher Sorte bekommt er die wenigsten Äpfel (nur eine Sorte)?", "a": "Elstar (5 Äpfel)", "f": ["Granny Smith (10 Äpfel)", "Topaz (7 Äpfel)", "Golden Delicious (6 Äpfel)"], "tipp": "Die teuerste Sorte (0,60 €) bringt die wenigsten Äpfel: 5.", "id": "preise16"},
+  {"t": "preise", "q": "Momo hat für 1,50 € Äpfel einer Sorte gekauft. Welche Sorten könnten es sein?", "a": "Granny Smith (5 Äpfel) oder Golden Delicious (3 Äpfel)", "f": ["Topaz oder Elstar", "Nur Granny Smith", "Alle vier Sorten"], "tipp": "5 · 0,30 € = 1,50 € und 3 · 0,50 € = 1,50 €. Bei Topaz (0,40 €) und Elstar (0,60 €) geht es nicht genau auf.", "id": "preise17"},
+  {"t": "preise", "q": "Warum kann Momo für 1,50 € nicht Topaz-Äpfel gekauft haben?", "a": "Weil 1,50 € nicht in der Topaz-Tabelle vorkommt (1,20 €; 1,60 €)", "f": ["Weil Topaz zu teuer ist", "Weil man nur 2 Topaz kaufen darf", "Weil Topaz grün ist"], "tipp": "Topaz: 0,40 €, 0,80 €, 1,20 €, 1,60 € … – 1,50 € ist nicht dabei.", "id": "preise18"},
+  {"t": "preise", "q": "Die Tabelle für Topaz-Äpfel: 1 Apfel 0,40 €, 2 Äpfel 0,80 €, 3 Äpfel 1,20 €. Was kosten 4 Äpfel?", "a": "1,60 €", "f": ["1,40 €", "1,20 €", "2,00 €"], "tipp": "Jeder Apfel kostet 0,40 € mehr: 1,20 € + 0,40 € = 1,60 €.", "id": "preise19"},
+  {"t": "preise", "q": "Mit 1 Euro: Wie viele Granny-Smith-Äpfel kann man kaufen (0,30 € pro Apfel)?", "a": "3", "f": ["4", "2", "10"], "tipp": "3 · 0,30 € = 0,90 €. Für einen 4. Apfel reicht es nicht (1,20 €).", "id": "preise20"}
+];
+/* ==================================================================== */
+
+const $ = id => document.getElementById(id);
+let runde = [], i = 0, richtig = 0, falsch = [], aktuell = [], aktKey = "mix", ergebnisse = [];
+const KEY = "mathe-rechenwege-2026-12:v1";
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function laden() { try { const d = JSON.parse(localStorage.getItem(KEY) || "{}"); return { q: d.q || {}, h: d.h || [] }; } catch (e) { return { q: {}, h: [] }; } }
+function speichern() { try { localStorage.setItem(KEY, JSON.stringify(stat)); } catch (e) {} }
+let stat = laden();
+const themaName = k => k === "mix" ? "Mix" : k === "fehler" ? "Fehler-Runde" : (THEMEN.find(t => t.k === k) || { n: k }).n;
+
+const mischen = arr => { const a = [...arr]; for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+
+function start(fragen) {
+  aktuell = fragen; ergebnisse = [];
+  $("ausw").classList.add("hidden");
+  runde = mischen(fragen); i = 0; richtig = 0; falsch = [];
+  $("quiz").classList.remove("hidden"); $("ergebnis").classList.add("hidden");
+  zeige();
+}
+
+function zeige() {
+  const f = runde[i];
+  $("count").textContent = `${i + 1} / ${runde.length}`;
+  $("bar").style.width = `${(i / runde.length) * 100}%`;
+  $("frage").textContent = f.q;
+  $("bild").innerHTML = f.bild || ""; $("bild").classList.toggle("hidden", !f.bild);
+  $("feedback").textContent = "";
+  $("weiter").classList.add("hidden");
+  const opts = $("opts"); opts.innerHTML = "";
+  mischen([f.a, ...f.f]).forEach(text => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.textContent = text;
+    b.onclick = () => antwort(b, text === f.a);
+    opts.appendChild(b);
+  });
+}
+
+function antwort(btn, ok) {
+  const f = runde[i];
+  [...$("opts").children].forEach(b => { b.disabled = true; if (b.textContent === f.a) b.classList.add("ok"); });
+  const s = stat.q[f.id] || (stat.q[f.id] = { r: 0, f: 0 }); ok ? s.r++ : s.f++; speichern();
+  ergebnisse.push({ t: f.t, ok });
+  if (ok) { richtig++; $("feedback").textContent = "✅ Richtig!" + (f.tipp ? " " + f.tipp : ""); }
+  else { btn.classList.add("bad"); falsch.push(f); $("feedback").textContent = `❌ Richtig wäre: ${f.a}.` + (f.tipp ? " " + f.tipp : ""); }
+  $("weiter").classList.remove("hidden");
+}
+
+$("weiter").onclick = () => { i++; i < runde.length ? zeige() : ende(); };
+
+function ende() {
+  $("bar").style.width = "100%";
+  $("quiz").classList.add("hidden"); $("ergebnis").classList.remove("hidden");
+  const q = richtig / runde.length;
+  $("smiley").textContent = q === 1 ? "🏆" : q >= 0.7 ? "🎉" : q >= 0.4 ? "💪" : "📖";
+  $("score").textContent = `${richtig} von ${runde.length} richtig`;
+  const heute = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
+  stat.h.push({ d: heute, r: richtig, n: runde.length, k: aktKey }); stat.h = stat.h.slice(-30); speichern();
+  const proT = {}; ergebnisse.forEach(e => { const p = proT[e.t] || (proT[e.t] = { r: 0, n: 0 }); p.n++; if (e.ok) p.r++; });
+  $("rundeThemen").innerHTML = THEMEN.filter(t => proT[t.k]).map(t => `${t.e} ${esc(t.n)}: <b>${proT[t.k].r} von ${proT[t.k].n}</b>`).join("<br>");
+  $("lob").textContent = q === 1 ? "Perfekt! Alles gewusst." : q >= 0.7 ? "Super gemacht!" : "Weiter üben – du schaffst das!";
+  $("fehler").classList.toggle("hidden", falsch.length === 0);
+}
+
+$("fehler").onclick = () => start(falsch);
+$("neu").onclick = () => start(aktuell);
+
+document.title = TITEL + " – Lernecke";
+$("titel").textContent = TITEL;
+
+function setzeAktiv(k) { [...$("chips").children].forEach(c => c.classList.toggle("on", c.dataset.k === k)); }
+function waehle(k) {
+  aktKey = k; setzeAktiv(k);
+  start(k === "mix" ? mischen(FRAGEN).slice(0, 20) : FRAGEN.filter(f => f.t === k));
+}
+function baueChips() {
+  const el = $("chips");
+  const mk = (k, text, cls) => { const b = document.createElement("button"); b.className = "chip " + (cls || ""); b.dataset.k = k; b.textContent = text; b.onclick = () => k === "ausw" ? auswertung() : waehle(k); el.appendChild(b); };
+  mk("mix", "🎲 Mix");
+  THEMEN.forEach(t => mk(t.k, `${t.e} ${t.c}`));
+  mk("ausw", "📊 Auswertung", "ausw");
+}
+
+function balken(r, f) {
+  const n = r + f; if (!n) return '<div class="balken"></div>';
+  return `<div class="balken"><i class="g" style="width:${r / n * 100}%"></i><i class="r" style="width:${f / n * 100}%"></i></div>`;
+}
+
+function auswertung() {
+  setzeAktiv("ausw");
+  $("quiz").classList.add("hidden"); $("ergebnis").classList.add("hidden");
+  $("bar").style.width = "0"; $("count").textContent = "";
+  const per = {}; let R = 0, F = 0, geuebt = 0;
+  FRAGEN.forEach(f => {
+    const s = stat.q[f.id]; const p = per[f.t] || (per[f.t] = { r: 0, f: 0, g: 0, n: 0 }); p.n++;
+    if (!s) return; R += s.r; F += s.f; p.r += s.r; p.f += s.f; p.g++; geuebt++;
+  });
+  const gesamt = R + F;
+  let h = '<h2 style="margin-top:0">📊 Auswertung</h2>';
+  if (!gesamt) {
+    h += '<p class="leer">Noch nichts geübt. Starte eine Runde – danach siehst du hier, was klappt und was noch nicht.</p>';
+  } else {
+    h += `<p class="gesamt">✅ ${R} richtig · ❌ ${F} falsch<br><span class="leer">${Math.round(R / gesamt * 100)} % richtig · ${geuebt} von ${FRAGEN.length} Fragen schon geübt</span></p>`;
+    h += balken(R, F);
+    h += "<h2>Nach Thema</h2>";
+    THEMEN.forEach(t => {
+      const p = per[t.k] || { r: 0, f: 0, g: 0, n: 0 }; const n = p.r + p.f;
+      h += `<div class="zeile"><div class="name"><span>${t.e} ${esc(t.n)}</span><span>${n ? `${p.r} richtig · ${p.f} falsch` : "noch nicht geübt"}</span></div>${balken(p.r, p.f)}</div>`;
+    });
+    const probleme = FRAGEN.filter(f => stat.q[f.id] && stat.q[f.id].f > 0).sort((a, b) => stat.q[b.id].f - stat.q[a.id].f).slice(0, 8);
+    h += "<h2>Das klappt noch nicht so gut</h2>";
+    if (probleme.length) {
+      h += '<ul class="fehlerliste">' + probleme.map(f => `<li>${esc(f.q)}<small>${stat.q[f.id].f}× falsch · ${stat.q[f.id].r}× richtig</small></li>`).join("") + "</ul>";
+      h += '<button class="btn" id="uebeFehler">Diese Fehler gezielt üben</button>';
+    } else h += '<p class="leer">Bisher keine Fehler – stark!</p>';
+    if (stat.h.length) {
+      h += "<h2>Letzte Runden</h2><ul class=\"verlauf\">" + stat.h.slice(-6).reverse().map(x => `<li>${esc(x.d)} · ${esc(themaName(x.k))}: <b>${x.r} von ${x.n}</b></li>`).join("") + "</ul>";
+    }
+    h += '<button class="btn secondary" id="reset">Auswertung zurücksetzen</button>';
+  }
+  const a = $("ausw"); a.innerHTML = h; a.classList.remove("hidden");
+  const fb = $("uebeFehler");
+  if (fb) fb.onclick = () => { const l = FRAGEN.filter(f => stat.q[f.id] && stat.q[f.id].f > 0); aktKey = "fehler"; setzeAktiv("none"); start(l); };
+  const rs = $("reset");
+  if (rs) rs.onclick = () => {
+    if (rs.dataset.sicher) { stat = { q: {}, h: [] }; speichern(); auswertung(); return; }
+    rs.dataset.sicher = "1"; rs.textContent = "Wirklich löschen? Nochmal tippen";
+    setTimeout(() => { if (rs.isConnected) { delete rs.dataset.sicher; rs.textContent = "Auswertung zurücksetzen"; } }, 4000);
+  };
+  window.scrollTo(0, 0);
+}
+$("zuAusw").onclick = auswertung;
+
+baueChips(); waehle("mix");
+</script>
+</body>
+</html>
